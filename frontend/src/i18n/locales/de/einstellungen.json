@@ -105,5 +105,9 @@
   "bestaetigenTitel": "Passwort bestätigen",
   "bestaetigenHinweis": "Für diese Änderung fragt RackView dein Passwort ab – danach drei Stunden lang nicht mehr.",
   "deinPasswort": "Dein Passwort",
-  "du": "Du"
+  "du": "Du",
+  "spracheKicker": "Sprache",
+  "spracheTitel": "Oberflächensprache",
+  "spracheHinweis": "Wähle die Sprache für Menüs, Beschriftungen und Meldungen. Die Einstellung wird in diesem Browser gespeichert.",
+  "neuesPasswortLabel": "Neues Passwort"
 }

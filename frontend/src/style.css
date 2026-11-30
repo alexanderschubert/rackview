@@ -2885,3 +2885,13 @@ button:disabled {
   font-size: 11px;
   font-weight: 600;
 }
+
+/* RV-ALERT-OFFSET: Meldungen neben der Sidebar, nicht dahinter */
+.app-shell .alert.alert {
+  margin: 0 32px 16px calc(var(--rv-sidebar-width, 252px) + 48px) !important;
+}
+@media (max-width: 850px) {
+  .app-shell .alert.alert {
+    margin: 0 16px 14px !important;
+  }
+}

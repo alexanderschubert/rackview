@@ -28,7 +28,7 @@ onBeforeUnmount(() => beobachter?.disconnect())
 
 <template>
   <Teleport :to="ziel || 'body'" :disabled="!ziel">
-    <aside class="sprachwahl" :class="{ 'sprachwahl-im-formular': ziel }" :title="uebersetzen('sprache.hinweis')">
+    <aside v-if="ziel" class="sprachwahl" :class="{ 'sprachwahl-im-formular': ziel }" :title="uebersetzen('sprache.hinweis')">
       <label for="rackview-sprache">{{ uebersetzen('sprache.auswahl') }}</label>
       <select id="rackview-sprache" :value="sprache" @change="spracheSetzen($event.target.value)">
         <option v-for="eintrag in sprachen" :key="eintrag" :value="eintrag">{{ bezeichnungen[eintrag] || eintrag }}</option>

@@ -1,9 +1,10 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { qrSvg } from '../lib/qr.js'
-import { sprache, uebersetzen } from '../i18n/index.js'
+import { sprache, sprachen, spracheSetzen, uebersetzen } from '../i18n/index.js'
 
 const t = (schluessel, werte) => uebersetzen('einstellungen.' + schluessel, werte)
+const SPRACHEN = { en: 'English', de: 'Deutsch' }
 
 const props = defineProps({
   user: { type: Object, required: true },
@@ -602,7 +603,7 @@ async function kontoLoeschen(konto) {
           </label>
 
           <label>
-            Neues Passwort
+            {{ t('neuesPasswortLabel') }}
             <input v-model="passwort.neu" type="password" autocomplete="new-password" minlength="10" required />
           </label>
 
@@ -645,6 +646,29 @@ async function kontoLoeschen(konto) {
         >
           <strong>{{ ansicht.label }}</strong>
           <small v-if="ansicht.hinweis">{{ ansicht.hinweis }}</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel settings-card">
+      <div class="settings-heading">
+        <div>
+          <span class="settings-kicker">{{ t('spracheKicker') }}</span>
+          <h2>{{ t('spracheTitel') }}</h2>
+          <p>{{ t('spracheHinweis') }}</p>
+        </div>
+      </div>
+
+      <div class="settings-theme" role="group" :aria-label="t('spracheTitel')">
+        <button
+          v-for="kennung in sprachen"
+          :key="kennung"
+          type="button"
+          :class="{ aktiv: sprache === kennung }"
+          :aria-pressed="sprache === kennung"
+          @click="spracheSetzen(kennung)"
+        >
+          <strong>{{ SPRACHEN[kennung] || kennung }}</strong>
         </button>
       </div>
     </section>

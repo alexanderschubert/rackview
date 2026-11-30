@@ -105,5 +105,9 @@
   "bestaetigenTitel": "Confirm password",
   "bestaetigenHinweis": "RackView asks for your password for this change – then not again for three hours.",
   "deinPasswort": "Your password",
-  "du": "You"
+  "du": "You",
+  "spracheKicker": "Language",
+  "spracheTitel": "Interface language",
+  "spracheHinweis": "Choose the language for menus, labels and messages. The setting is saved in this browser.",
+  "neuesPasswortLabel": "New password"
 }
