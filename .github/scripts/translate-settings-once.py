@@ -173,7 +173,7 @@ new = script + tpl + style
 assert new.endswith(s[i2:]), 'Styles changed'
 handler = r'@[\w.-]+=' + Q + '[^' + Q + ']*' + Q
 assert re.findall(handler, old_tpl) == re.findall(handler, tpl), 'Event handlers changed'
-used = set(re.findall(r"t\('(\w+)'", new)) | {'racksEins', 'racksMehr'}
+used = set(re.findall(r"(?<![\w.])t\('(\w+)'", new)) | {'racksEins', 'racksMehr'}
 assert used <= set(de), 'Missing keys: %s' % sorted(used - set(de))
 assert set(de) == set(en)
 for key in de:

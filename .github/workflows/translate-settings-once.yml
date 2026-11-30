@@ -41,7 +41,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p .github/reports
-          { for f in apply ci build; do echo "== $f"; tail -n 40 /tmp/$f.log 2>/dev/null; done; } > .github/reports/translate-settings-error.txt
+          { for f in apply ci build; do echo "== $f"; tail -n 40 /tmp/$f.log 2>/dev/null || true; done; } > .github/reports/translate-settings-error.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f .github/reports/translate-settings-error.txt
