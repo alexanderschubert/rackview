@@ -1,5 +1,6 @@
 name: Translate settings once
 on:
+  workflow_dispatch:
   push:
     branches: [eng-trans]
     paths: [.github/workflows/translate-settings-once.yml]
