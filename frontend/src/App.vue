@@ -41,6 +41,8 @@ import {
   portTypeLabel,
 } from './lib/ports.js'
 
+const dlg = (schluessel, werte) => uebersetzen('dialoge.' + schluessel, werte)
+
 const API_BASE = '/api'
 
 function getDeviceSubtitle(device) {
@@ -3555,16 +3557,16 @@ async function deletePort(port) {
       <div class="modal modal-standard">
         <div class="modal-header">
           <div>
-            <span class="eyebrow">INFRASTRUKTUR</span>
+            <span class="eyebrow">{{ dlg('infrastructure') }}</span>
             <h2>
-              {{ editingRack ? 'Rack bearbeiten' : 'Neues Rack' }}
+              {{ editingRack ? dlg('editRack') : dlg('newRack') }}
             </h2>
           </div>
 
           <button
             type="button"
             class="modal-close"
-            aria-label="Fenster schließen"
+            :aria-label="dlg('closeWindow')"
             @click="showRackForm = false"
           >
             ×
@@ -3578,12 +3580,12 @@ async function deletePort(port) {
           </label>
 
           <label>
-            Standort
+            {{ dlg('location') }}
             <input v-model="rackForm.location" />
           </label>
 
           <label>
-            Höhe in HE
+            {{ dlg('heightInU') }}
             <input
               v-model.number="rackForm.height_units"
               type="number"
@@ -3594,7 +3596,7 @@ async function deletePort(port) {
           </label>
 
           <label>
-            Beschreibung
+            {{ dlg('description') }}
             <textarea v-model="rackForm.description" rows="3" />
           </label>
 
@@ -3605,7 +3607,7 @@ async function deletePort(port) {
               class="danger-button modal-footer-start"
               @click="deleteRackFromForm"
             >
-              Rack löschen …
+              {{ dlg('deleteRack') }}
             </button>
 
             <button
@@ -3613,11 +3615,11 @@ async function deletePort(port) {
               class="secondary-button"
               @click="showRackForm = false"
             >
-              Abbrechen
+              {{ dlg('cancel') }}
             </button>
 
             <button type="submit" class="primary-button">
-              Speichern
+              {{ dlg('save') }}
             </button>
           </div>
         </form>
@@ -3628,16 +3630,16 @@ async function deletePort(port) {
       <div class="modal modal-standard">
         <div class="modal-header">
           <div>
-            <span class="eyebrow">INFRASTRUKTUR</span>
+            <span class="eyebrow">{{ dlg('infrastructure') }}</span>
             <h2>
-              {{ editingLocation ? 'Standort bearbeiten' : 'Neuer Standort' }}
+              {{ editingLocation ? dlg('editLocation') : dlg('newLocation') }}
             </h2>
           </div>
 
           <button
             type="button"
             class="modal-close"
-            aria-label="Fenster schließen"
+            :aria-label="dlg('closeWindow')"
             @click="showLocationForm = false"
           >
             ×
@@ -3647,15 +3649,15 @@ async function deletePort(port) {
         <form @submit.prevent="saveLocation">
           <label>
             Name
-            <input v-model="locationForm.name" required placeholder="z. B. Dachboden" />
+            <input v-model="locationForm.name" required :placeholder="dlg('eGAttic')" />
           </label>
 
           <label>
-            Beschreibung
+            {{ dlg('description') }}
             <textarea
               v-model="locationForm.description"
               rows="3"
-              placeholder="z. B. rechts neben dem Kaminzug, PoE vom Switch im Keller"
+              :placeholder="dlg('eGToThe')"
             />
           </label>
 
@@ -3666,7 +3668,7 @@ async function deletePort(port) {
               class="danger-button modal-footer-start"
               @click="deleteLocationFromForm"
             >
-              Standort löschen …
+              {{ dlg('deleteLocation') }}
             </button>
 
             <button
@@ -3674,11 +3676,11 @@ async function deletePort(port) {
               class="secondary-button"
               @click="showLocationForm = false"
             >
-              Abbrechen
+              {{ dlg('cancel') }}
             </button>
 
             <button type="submit" class="primary-button">
-              Speichern
+              {{ dlg('save') }}
             </button>
           </div>
         </form>
@@ -3693,32 +3695,32 @@ async function deletePort(port) {
       <div class="modal modal-standard">
         <div class="modal-header">
           <div>
-            <span class="eyebrow">NETZWERK</span>
+            <span class="eyebrow">{{ dlg('network') }}</span>
             <h2>
-              {{ editingConnection ? 'Verbindung bearbeiten' : 'Neue Verbindung' }}
+              {{ editingConnection ? dlg('editConnection') : dlg('newConnection') }}
             </h2>
             <p class="modal-subtitle">
-              Verbinde zwei Geräte über ihre Ports.
+              {{ dlg('connectTwoDevicesThrough') }}
             </p>
           </div>
 
           <button
             type="button"
             class="modal-close"
-            aria-label="Fenster schließen"
+            :aria-label="dlg('closeWindow')"
             @click="showConnectionForm = false"
           >
             ×
           </button>
         </div>
         <form @submit.prevent="saveConnection">
-          <label>Quellgerät<select v-model="connectionForm.source_device_id" required><option value="" disabled>Bitte wählen</option><option v-for="device in allDevices" :key="device.id" :value="device.id">{{ device.name }}<template v-if="device.rack"> · {{ device.rack.name }}</template></option></select></label>
-          <label>Quellport<select v-model="connectionForm.source_port_id" required @focus="loadPortsForDevice(connectionForm.source_device_id)"><option value="" disabled>Port wählen</option><option v-for="port in portOptions(connectionForm.source_device_id)" :key="port.id" :value="port.id">{{ port.name }} · {{ port.status }}</option></select></label>
-          <label>Zielgerät<select v-model="connectionForm.target_device_id" required><option value="" disabled>Bitte wählen</option><option v-for="device in allDevices" :key="device.id" :value="device.id">{{ device.name }}<template v-if="device.rack"> · {{ device.rack.name }}</template></option></select></label>
-          <label>Zielport<select v-model="connectionForm.target_port_id" required @focus="loadPortsForDevice(connectionForm.target_device_id)"><option value="" disabled>Port wählen</option><option v-for="port in portOptions(connectionForm.target_device_id)" :key="port.id" :value="port.id">{{ port.name }} · {{ port.status }}</option></select></label>
-          <label>Status<select v-model="connectionForm.status"><option value="active">Aktiv</option><option value="planned">Geplant</option><option value="faulty">Defekt</option><option value="disconnected">Getrennt</option></select></label>
-          <label>Notizen<textarea v-model="connectionForm.notes" rows="3" /></label>
-          <div class="modal-footer"><button type="button" class="secondary-button" @click="showConnectionForm = false">Abbrechen</button><button class="primary-button" type="submit">Speichern</button></div>
+          <label>{{ dlg('sourceDevice') }}<select v-model="connectionForm.source_device_id" required><option value="" disabled>{{ dlg('pleaseSelect') }}</option><option v-for="device in allDevices" :key="device.id" :value="device.id">{{ device.name }}<template v-if="device.rack"> · {{ device.rack.name }}</template></option></select></label>
+          <label>{{ dlg('sourcePort') }}<select v-model="connectionForm.source_port_id" required @focus="loadPortsForDevice(connectionForm.source_device_id)"><option value="" disabled>{{ dlg('selectPort') }}</option><option v-for="port in portOptions(connectionForm.source_device_id)" :key="port.id" :value="port.id">{{ port.name }} · {{ port.status }}</option></select></label>
+          <label>{{ dlg('targetDevice') }}<select v-model="connectionForm.target_device_id" required><option value="" disabled>{{ dlg('pleaseSelect') }}</option><option v-for="device in allDevices" :key="device.id" :value="device.id">{{ device.name }}<template v-if="device.rack"> · {{ device.rack.name }}</template></option></select></label>
+          <label>{{ dlg('targetPort') }}<select v-model="connectionForm.target_port_id" required @focus="loadPortsForDevice(connectionForm.target_device_id)"><option value="" disabled>{{ dlg('selectPort') }}</option><option v-for="port in portOptions(connectionForm.target_device_id)" :key="port.id" :value="port.id">{{ port.name }} · {{ port.status }}</option></select></label>
+          <label>Status<select v-model="connectionForm.status"><option value="active">{{ dlg('active') }}</option><option value="planned">{{ dlg('planned') }}</option><option value="faulty">{{ dlg('faulty') }}</option><option value="disconnected">{{ dlg('disconnected') }}</option></select></label>
+          <label>{{ dlg('notes') }}<textarea v-model="connectionForm.notes" rows="3" /></label>
+          <div class="modal-footer"><button type="button" class="secondary-button" @click="showConnectionForm = false">{{ dlg('cancel') }}</button><button class="primary-button" type="submit">{{ dlg('save') }}</button></div>
         </form>
       </div>
     </div>
@@ -3736,7 +3738,7 @@ async function deletePort(port) {
 
         <p class="device-detail-position">
           {{ deviceLabel(selectedDevice) }}
-          · {{ selectedDevice.height_units }} HE
+          · {{ dlg('einheiten', { anzahl: selectedDevice.height_units }) }}
         </p>
       </div>
 
@@ -3751,16 +3753,16 @@ async function deletePort(port) {
 
     <div class="device-details-content">
       <section class="device-detail-section">
-        <h3>Allgemeine Informationen</h3>
+        <h3>{{ dlg('generalInformation') }}</h3>
 
         <div class="device-detail-grid">
           <div>
-            <span class="detail-label">Gerätename</span>
+            <span class="detail-label">{{ dlg('deviceName') }}</span>
             <strong>{{ selectedDevice.name || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Gerätetyp</span>
+            <span class="detail-label">{{ dlg('deviceType') }}</span>
             <strong>{{ deviceLabel(selectedDevice) || '–' }}</strong>
           </div>
 
@@ -3770,27 +3772,27 @@ async function deletePort(port) {
           </div>
 
           <div>
-            <span class="detail-label">Hersteller</span>
+            <span class="detail-label">{{ dlg('manufacturer') }}</span>
             <strong>{{ selectedDevice.manufacturer || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Modell</span>
+            <span class="detail-label">{{ dlg('model') }}</span>
             <strong>{{ selectedDevice.model || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Seriennummer</span>
+            <span class="detail-label">{{ dlg('serialNumber') }}</span>
             <strong>{{ selectedDevice.serial_number || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Gekauft am</span>
+            <span class="detail-label">{{ dlg('purchasedOn') }}</span>
             <strong>{{ formatDate(selectedDevice.purchase_date) || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Garantie</span>
+            <span class="detail-label">{{ dlg('warranty') }}</span>
             <strong :class="`garantie-${getWarrantyInfo(selectedDevice).zustand}`">
               {{ getWarrantyInfo(selectedDevice).text }}
             </strong>
@@ -3800,16 +3802,16 @@ async function deletePort(port) {
 
       <section class="device-detail-section">
         <div class="section-heading-row">
-          <h3>Netzwerkverbindungen</h3>
-          <button type="button" class="secondary-button" @click="openNewConnectionForm(selectedDevice)">+ Verbindung</button>
+          <h3>{{ dlg('networkConnections') }}</h3>
+          <button type="button" class="secondary-button" @click="openNewConnectionForm(selectedDevice)">{{ dlg('connection') }}</button>
         </div>
         <div v-if="connectionsForDevice(selectedDevice).length" class="connection-list">
           <div v-for="connection in connectionsForDevice(selectedDevice)" :key="connection.id" class="connection-item">
             <div><strong>{{ connection.source_device?.name || connection.source_device_id }}:{{ connection.source_port?.name || ('Port #' + connection.source_port_id) }}</strong> → <strong>{{ connection.target_device?.name || connection.target_device_id }}:{{ connection.target_port?.name || ('Port #' + connection.target_port_id) }}</strong><br><small>{{ connectionStatusLabel(connection.status) }}</small></div>
-            <div><button type="button" class="small-button" @click="openEditConnectionForm(connection)">Bearbeiten</button> <button type="button" class="danger-button" @click="deleteConnection(connection)">Löschen</button></div>
+            <div><button type="button" class="small-button" @click="openEditConnectionForm(connection)">{{ dlg('edit') }}</button> <button type="button" class="danger-button" @click="deleteConnection(connection)">{{ dlg('delete') }}</button></div>
           </div>
         </div>
-        <p v-else class="muted-text">Noch keine Verbindungen hinterlegt.</p>
+        <p v-else class="muted-text">{{ dlg('noConnectionsRecordedYet') }}</p>
       </section>
 
       <section class="device-detail-section">
@@ -3820,10 +3822,10 @@ async function deletePort(port) {
         <div v-if="devicePorts.length" class="connection-list">
           <div v-for="port in devicePorts" :key="port.id" class="connection-item">
             <div><strong>{{ port.name }}</strong> · {{ port.port_type }} · {{ port.speed || '–' }}<br><small>Status: {{ portStatuses.find(s => s.value === port.status)?.label || port.status }}{{ port.vlan ? ' · VLAN ' + port.vlan : '' }}{{ port.notes ? ' · ' + port.notes : '' }}</small></div>
-            <div><button type="button" class="small-button" @click="openEditPortForm(port)">Bearbeiten</button> <button type="button" class="danger-button" @click="deletePort(port)">Löschen</button></div>
+            <div><button type="button" class="small-button" @click="openEditPortForm(port)">{{ dlg('edit') }}</button> <button type="button" class="danger-button" @click="deletePort(port)">{{ dlg('delete') }}</button></div>
           </div>
         </div>
-        <p v-else class="muted-text">Noch keine Ports hinterlegt.</p>
+        <p v-else class="muted-text">{{ dlg('noPortsRecordedYet') }}</p>
         <div
           v-if="showPortForm"
           class="modal-backdrop"
@@ -3833,9 +3835,9 @@ async function deletePort(port) {
             <div class="modal-header">
               <div>
                 <span class="eyebrow">PORT</span>
-                <h2>{{ editingPort ? 'Port bearbeiten' : 'Port hinzufügen' }}</h2>
+                <h2>{{ editingPort ? dlg('editPort') : dlg('addPort') }}</h2>
                 <p class="modal-subtitle">
-                  {{ selectedDevice?.name || 'Gerät' }}
+                  {{ selectedDevice?.name || dlg('device') }}
                 </p>
               </div>
 
@@ -3853,23 +3855,23 @@ async function deletePort(port) {
                 <div class="modal-section-title">
                   <span class="modal-section-icon">⇄</span>
                   <div>
-                    <h3>Portinformationen</h3>
-                    <p>Technische Angaben zum Anschluss</p>
+                    <h3>{{ dlg('portInformation') }}</h3>
+                    <p>{{ dlg('technicalDetailsOfThe') }}</p>
                   </div>
                 </div>
 
                 <div class="form-grid">
                   <label>
-                    Portname
+                    {{ dlg('portName') }}
                     <input
                       v-model="portForm.name"
                       required
-                      placeholder="z. B. LAN 1"
+                      :placeholder="dlg('eGLan1')"
                     />
                   </label>
 
                   <label>
-                    Porttyp
+                    {{ dlg('portType') }}
                     <select v-model="portForm.port_type">
                       <option
                         v-for="type in portTypes"
@@ -3882,17 +3884,17 @@ async function deletePort(port) {
                   </label>
 
                   <label>
-                    Geschwindigkeit
+                    {{ dlg('speed') }}
                     <input
                       v-model="portForm.speed"
-                      placeholder="z. B. 1G, 2.5G, 10G"
+                      :placeholder="dlg('eG1g2')"
                     />
                   </label>
 
                   <label>
                     PoE
                     <select v-model="portForm.poe">
-                      <option :value="null">Kein PoE</option>
+                      <option :value="null">{{ dlg('noPoe') }}</option>
                       <option v-for="typ in poeTypes" :key="typ.value" :value="typ.value">
                         {{ typ.label }}
                       </option>
@@ -3913,19 +3915,19 @@ async function deletePort(port) {
                   </label>
 
                   <label class="form-group-full">
-                    VLAN / Netzwerk
+                    {{ dlg('vlanNetwork') }}
                     <input
                       v-model="portForm.vlan"
-                      placeholder="z. B. VLAN 40 oder Management"
+                      :placeholder="dlg('eGVlan40')"
                     />
                   </label>
 
                   <label class="form-group-full">
-                    Notizen
+                    {{ dlg('notes') }}
                     <textarea
                       v-model="portForm.notes"
                       rows="4"
-                      placeholder="Weitere Informationen zum Port"
+                      :placeholder="dlg('moreInformationAboutThe')"
                     ></textarea>
                   </label>
                 </div>
@@ -3937,14 +3939,14 @@ async function deletePort(port) {
                   class="secondary-button"
                   @click="showPortForm = false"
                 >
-                  Abbrechen
+                  {{ dlg('cancel') }}
                 </button>
 
                 <button
                   type="submit"
                   class="primary-button"
                 >
-                  Port speichern
+                  {{ dlg('savePort') }}
                 </button>
               </div>
             </form>
@@ -3953,23 +3955,23 @@ async function deletePort(port) {
       </section>
 
       <section class="device-detail-section">
-        <h3>{{ selectedDevice.rack_id ? 'Rack-Position' : 'Standort' }}</h3>
+        <h3>{{ selectedDevice.rack_id ? dlg('rackPosition') : dlg('location') }}</h3>
 
         <div class="device-detail-grid">
           <template v-if="selectedDevice.rack_id">
             <div>
-              <span class="detail-label">Start-Unit</span>
+              <span class="detail-label">{{ dlg('startUnit') }}</span>
               <strong>{{ selectedDevice.start_unit || '–' }}</strong>
             </div>
 
             <div>
-              <span class="detail-label">Höhe</span>
-              <strong>{{ selectedDevice.height_units || '–' }} HE</strong>
+              <span class="detail-label">{{ dlg('height') }}</span>
+              <strong>{{ dlg('einheiten', { anzahl: selectedDevice.height_units || '–' }) }}</strong>
             </div>
           </template>
 
           <div v-else>
-            <span class="detail-label">Steht an</span>
+            <span class="detail-label">{{ dlg('locatedAt') }}</span>
             <strong>
               {{ locations.find((ort) => ort.id === selectedDevice.location_id)?.name || '–' }}
             </strong>
@@ -3978,16 +3980,16 @@ async function deletePort(port) {
       </section>
 
       <section class="device-detail-section">
-        <h3>Netzwerk</h3>
+        <h3>{{ dlg('network2') }}</h3>
 
         <div class="device-detail-grid">
           <div>
-            <span class="detail-label">IP-Adresse</span>
+            <span class="detail-label">{{ dlg('ipAddress') }}</span>
             <strong>{{ selectedDevice.ip_address || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">MAC-Adresse</span>
+            <span class="detail-label">{{ dlg('macAddress') }}</span>
             <strong>{{ selectedDevice.mac_address || '–' }}</strong>
           </div>
 
@@ -3997,17 +3999,17 @@ async function deletePort(port) {
           </div>
 
           <div>
-            <span class="detail-label">Switch-Port</span>
+            <span class="detail-label">{{ dlg('switchPort') }}</span>
             <strong>{{ selectedDevice.switch_port || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Uplink-Port</span>
+            <span class="detail-label">{{ dlg('uplinkPort') }}</span>
             <strong>{{ selectedDevice.uplink_port || '–' }}</strong>
           </div>
 
           <div>
-            <span class="detail-label">Netzwerkports</span>
+            <span class="detail-label">{{ dlg('networkPorts') }}</span>
             <strong>{{ selectedDevice.network_ports || '–' }}</strong>
           </div>
         </div>
@@ -4017,7 +4019,7 @@ async function deletePort(port) {
         v-if="selectedDevice.notes"
         class="device-detail-section"
       >
-        <h3>Netzwerknotizen</h3>
+        <h3>{{ dlg('networkNotes') }}</h3>
 
         <p class="device-detail-notes">
           {{ selectedDevice.notes }}
@@ -4028,7 +4030,7 @@ async function deletePort(port) {
         v-if="selectedDevice.description"
         class="device-detail-section"
       >
-        <h3>Beschreibung</h3>
+        <h3>{{ dlg('description') }}</h3>
 
         <p class="device-detail-notes">
           {{ selectedDevice.description }}
@@ -4042,7 +4044,7 @@ async function deletePort(port) {
         class="secondary-button"
         @click="showDeviceDetails = false"
       >
-        Schließen
+        {{ dlg('close') }}
       </button>
 
       <button
@@ -4053,7 +4055,7 @@ async function deletePort(port) {
           openEditDeviceForm(selectedDevice);
         "
       >
-        Gerät bearbeiten
+        {{ dlg('editDevice') }}
       </button>
     </div>
   </div>
@@ -4063,16 +4065,16 @@ async function deletePort(port) {
       <div class="modal modal-large">
         <div class="modal-header">
           <div>
-            <span class="eyebrow">INFRASTRUKTUR</span>
+            <span class="eyebrow">{{ dlg('infrastructure') }}</span>
             <h2>
-              {{ editingDevice ? 'Gerät bearbeiten' : 'Neues Gerät' }}
+              {{ editingDevice ? dlg('editDevice') : dlg('newDevice') }}
             </h2>
           </div>
 
           <button
               type="button"
               class="modal-close"
-              aria-label="Fenster schließen"
+              :aria-label="dlg('closeWindow')"
               @click="showDeviceForm = false"
             >
             ×
@@ -4083,7 +4085,7 @@ async function deletePort(port) {
           <!-- Beim Anlegen das Ziel-Rack, beim Bearbeiten zum Verschieben -->
           <div v-if="racks.length + locations.length > 1" class="form-grid device-rack-choice">
             <div class="form-group form-group-full">
-              <label for="device-rack">Wo steht das Gerät?</label>
+              <label for="device-rack">{{ dlg('whereIsTheDevice') }}</label>
 
               <!-- Ein Wert fuer beides: "rack:3" oder "ort:5". So ist
                    die Auswahl eindeutig, auch wenn Rack 3 und Standort 3
@@ -4095,7 +4097,7 @@ async function deletePort(port) {
                   </option>
                 </optgroup>
 
-                <optgroup v-if="locations.length" label="Standorte">
+                <optgroup v-if="locations.length" :label="dlg('locations')">
                   <option v-for="ort in locations" :key="`o${ort.id}`" :value="`ort:${ort.id}`">
                     {{ ort.name }}
                   </option>
@@ -4104,15 +4106,13 @@ async function deletePort(port) {
 
               <small class="form-hint">
                 <template v-if="!deviceForm.rack_id">
-                  Außerhalb des Racks gibt es keine Höheneinheiten – Position
-                  und Einbauseite entfallen.
+                  {{ dlg('outsideARackThere') }}
                 </template>
                 <template v-else-if="editingDevice && Number(deviceForm.rack_id) !== Number(editingDevice.rack_id)">
-                  Das Gerät wird beim Speichern dorthin verschoben –
-                  mit seinen Ports und Verbindungen.
+                  {{ dlg('theDeviceIsMoved') }}
                 </template>
                 <template v-else>
-                  Freie Position und Belegung richten sich nach diesem Rack.
+                  {{ dlg('freePositionsAndOccupancy') }}
                 </template>
               </small>
             </div>
@@ -4129,7 +4129,7 @@ async function deletePort(port) {
             "
           >
             <h3 style="margin-bottom: 14px;">
-              Netzwerkdokumentation
+              {{ dlg('networkDocumentation') }}
             </h3>
 
             <div class="form-grid">
@@ -4139,33 +4139,33 @@ async function deletePort(port) {
                   id="device-vlan"
                   v-model="deviceForm.vlan"
                   type="text"
-                  placeholder="z. B. 40 oder Management"
+                  :placeholder="dlg('eG40Or')"
                 />
               </div>
 
               <div class="form-group">
-                <label for="device-switch-port">Switch-Port</label>
+                <label for="device-switch-port">{{ dlg('switchPort') }}</label>
                 <input
                   id="device-switch-port"
                   v-model="deviceForm.switch_port"
                   type="text"
-                  placeholder="z. B. USW-Aggregation Port 3"
+                  :placeholder="dlg('eGUswAggregation')"
                 />
               </div>
 
               <div class="form-group">
-                <label for="device-uplink-port">Uplink-Port</label>
+                <label for="device-uplink-port">{{ dlg('uplinkPort') }}</label>
                 <input
                   id="device-uplink-port"
                   v-model="deviceForm.uplink_port"
                   type="text"
-                  placeholder="z. B. UDM Pro SFP+ 1"
+                  :placeholder="dlg('eGUdmPro')"
                 />
               </div>
 
               <div class="form-group">
                 <label for="device-network-ports">
-                  Anzahl Netzwerkports
+                  {{ dlg('numberOfNetworkPorts') }}
                 </label>
                 <input
                   id="device-network-ports"
@@ -4173,73 +4173,68 @@ async function deletePort(port) {
                   type="number"
                   min="0"
                   max="1000"
-                  placeholder="z. B. 4"
+                  :placeholder="dlg('eG4')"
                 />
                 <small class="form-hint">
-                  Fehlende Ports werden beim Speichern als „Port 1", „Port 2" …
-                  angelegt. Vorhandene bleiben unverändert.
+                  {{ dlg('missingPortsAreCreated') }}
                 </small>
               </div>
 
               <template v-if="POE_CAPABLE_TYPES.includes(deviceForm.device_type)">
                 <div class="form-group">
-                  <label for="device-poe-ports">davon PoE-Ports</label>
+                  <label for="device-poe-ports">{{ dlg('ofWhichPoePorts') }}</label>
                   <input
                     id="device-poe-ports"
                     v-model="deviceForm.poe_ports"
                     type="number"
                     min="0"
                     :max="Number(deviceForm.network_ports) || 1000"
-                    placeholder="z. B. 16"
+                    :placeholder="dlg('eG16')"
                   />
                   <small class="form-hint">
-                    Höchstens so viele, wie es Netzwerkports gibt. Gilt für die
-                    ersten Ports; einzelne Ports lassen sich danach im Port
-                    selbst abweichend einstellen.
+                    {{ dlg('atMostAsMany') }}
                   </small>
                 </div>
 
                 <div class="form-group">
-                  <label for="device-poe-type">PoE-Standard</label>
+                  <label for="device-poe-type">{{ dlg('poeStandard') }}</label>
                   <select id="device-poe-type" v-model="deviceForm.poe_type">
                     <option v-for="typ in poeTypes" :key="typ.value" :value="typ.value">
                       {{ typ.label }}
                     </option>
                   </select>
                   <small class="form-hint">
-                    Gilt für die PoE-Ports. Ohne PoE-Ports wird kein Standard
-                    gespeichert.
+                    {{ dlg('appliesToThePoe') }}
                   </small>
                 </div>
               </template>
 
               <template v-if="OUTLET_CAPABLE_TYPES.includes(deviceForm.device_type)">
                 <div class="form-group">
-                  <label for="device-outlets">Steckplätze</label>
+                  <label for="device-outlets">{{ dlg('outlets') }}</label>
                   <input
                     id="device-outlets"
                     v-model="deviceForm.outlet_count"
                     type="number"
                     min="0"
                     max="100"
-                    placeholder="z. B. 8"
+                    :placeholder="dlg('eG8')"
                   />
                   <small class="form-hint">
-                    Wie viele Geräte angeschlossen werden können. Wer wo
-                    steckt, wird danach in den Gerätedetails eingetragen.
+                    {{ dlg('howManyDevicesCan') }}
                   </small>
                 </div>
               </template>
 
               <div class="form-group form-group-full">
                 <label for="device-notes">
-                  Netzwerknotizen
+                  {{ dlg('networkNotes') }}
                 </label>
                 <textarea
                   id="device-notes"
                   v-model="deviceForm.notes"
                   rows="4"
-                  placeholder="z. B. Port 1-2 LACP, Port 3 Management, Port 4 PoE"
+                  :placeholder="dlg('eGPort1')"
                 ></textarea>
               </div>
             </div>
@@ -4252,7 +4247,7 @@ async function deletePort(port) {
             </label>
 
             <label>
-              Gerätetyp
+              {{ dlg('deviceType') }}
               <select v-model="deviceForm.device_type">
                 <option
                   v-for="type in deviceTypes"
@@ -4267,20 +4262,20 @@ async function deletePort(port) {
             <label>
               Status
               <select v-model="deviceForm.status">
-                <option value="active">Aktiv</option>
-                <option value="planned">Geplant</option>
-                <option value="maintenance">Wartung</option>
-                <option value="retired">Außer Betrieb</option>
+                <option value="active">{{ dlg('active') }}</option>
+                <option value="planned">{{ dlg('planned') }}</option>
+                <option value="maintenance">{{ dlg('maintenance') }}</option>
+                <option value="retired">{{ dlg('retired') }}</option>
               </select>
             </label>
 
             <label>
-              Hersteller
+              {{ dlg('manufacturer') }}
               <input v-model="deviceForm.manufacturer" />
             </label>
 
             <label>
-              Modell
+              {{ dlg('model') }}
               <input v-model="deviceForm.model" />
             </label>
 
@@ -4292,16 +4287,16 @@ async function deletePort(port) {
                   class="secondary-button"
                   @click="useNextFreePosition"
                 >
-                  ↻ Nächste freie Position
+                  {{ dlg('nextFreePosition') }}
                 </button>
 
                 <small>
-                  Sucht einen freien Bereich passend zur Gerätehöhe.
+                  {{ dlg('findsAFreeRange') }}
                 </small>
               </div>
 
               <label>
-                Start-Unit
+                {{ dlg('startUnit') }}
                 <input
                   v-model.number="deviceForm.start_unit"
                   type="number"
@@ -4312,7 +4307,7 @@ async function deletePort(port) {
               </label>
 
               <label>
-                Höhe in HE
+                {{ dlg('heightInU') }}
                 <input
                   v-model.number="deviceForm.height_units"
                   type="number"
@@ -4323,40 +4318,40 @@ async function deletePort(port) {
               </label>
 
               <label>
-                Einbauseite
+                {{ dlg('mountingSide') }}
                 <select v-model="deviceForm.mount_side">
                   <option v-for="seite in mountSides" :key="seite.value" :value="seite.value">
                     {{ seite.label }}
                   </option>
                 </select>
                 <small class="feld-hinweis">
-                  Halbtiefe Geräte teilen sich eine HE: eines vorne, eines hinten.
+                  {{ dlg('halfDepthDevicesShare') }}
                 </small>
               </label>
             </template>
 
             <label>
-              Seriennummer
+              {{ dlg('serialNumber') }}
               <input v-model="deviceForm.serial_number" />
             </label>
 
             <label>
-              IP-Adresse
+              {{ dlg('ipAddress') }}
               <input v-model="deviceForm.ip_address" />
             </label>
 
             <label>
-              MAC-Adresse
+              {{ dlg('macAddress') }}
               <input v-model="deviceForm.mac_address" />
             </label>
 
             <label>
-              Kaufdatum
+              {{ dlg('purchaseDate') }}
               <input v-model="deviceForm.purchase_date" type="date" />
             </label>
 
             <label>
-              Garantie bis
+              {{ dlg('warrantyUntil') }}
               <input v-model="deviceForm.warranty_until" type="date" />
 
               <span class="garantie-schnellwahl">
@@ -4366,44 +4361,38 @@ async function deletePort(port) {
                   type="button"
                   :disabled="!deviceForm.purchase_date"
                   :title="deviceForm.purchase_date
-                    ? `${jahre} Jahre ab Kaufdatum`
-                    : 'Trage zuerst das Kaufdatum ein'"
+                    ? dlg('jahreAbKaufdatum', { anzahl: jahre })
+                    : dlg('enterThePurchaseDate')"
                   @click="setzeGarantie(jahre)"
                 >
-                  +{{ jahre }} J
+                  {{ dlg('jahreKurz', { anzahl: jahre }) }}
                 </button>
 
                 <button
                   v-if="deviceForm.warranty_until"
                   type="button"
                   class="loeschen"
-                  title="Garantieangabe entfernen"
+                  :title="dlg('removeWarrantyDate')"
                   @click="deviceForm.warranty_until = ''"
                 >
-                  leeren
+                  {{ dlg('clear') }}
                 </button>
               </span>
 
               <small class="feld-hinweis">
-                Die Knöpfe rechnen ab dem Kaufdatum. Ein abweichendes Ende –
-                etwa bei verlängerter Garantie – kannst du direkt eintragen.
+                {{ dlg('theButtonsCountFrom') }}
               </small>
             </label>
           </div>
 
           <label>
-            Beschreibung
+            {{ dlg('description') }}
             <textarea v-model="deviceForm.description" rows="3" />
           </label>
 
           <div v-if="deviceForm.rack_id" class="position-preview">
             <strong>Position:</strong>
-            U{{ deviceForm.start_unit }}–U{{
-              Number(deviceForm.start_unit) +
-              Number(deviceForm.height_units) -
-              1
-            }}
-            von U{{ formRack?.height_units }}
+            {{ dlg('positionBereich', { start: deviceForm.start_unit, ende: Number(deviceForm.start_unit) + Number(deviceForm.height_units) - 1, gesamt: formRack?.height_units }) }}
 
             <span
               v-if="validateDevicePosition()"
@@ -4413,17 +4402,16 @@ async function deletePort(port) {
             </span>
 
             <span v-else class="position-valid">
-              Position verfügbar
+              {{ dlg('positionAvailable') }}
             </span>
           </div>
 
           <!-- Geraetefoto -->
           <div class="modal-section device-image-section">
             <div class="modal-section-title">
-              <h3>Gerätefoto</h3>
+              <h3>{{ dlg('devicePhoto') }}</h3>
               <p>
-                Ein Foto des echten Geräts für die Gerätedetails. Im Rack
-                erscheint weiterhin die gezeichnete Blende.
+                {{ dlg('aPhotoOfThe') }}
               </p>
             </div>
 
@@ -4434,13 +4422,13 @@ async function deletePort(port) {
                   :src="editingDevice ? editingDevice.image_url : pendingImagePreview"
                   alt="Foto des Geräts"
                 />
-                <span v-else class="device-photo-empty">Kein Foto</span>
+                <span v-else class="device-photo-empty">{{ dlg('noPhoto') }}</span>
               </div>
 
               <!-- Anlegen: Foto vormerken, es wird nach dem Speichern hochgeladen -->
               <div v-if="!editingDevice" class="device-image-actions">
                 <label class="secondary-button device-image-upload">
-                  {{ pendingImage ? 'Anderes Foto wählen' : 'Foto auswählen' }}
+                  {{ pendingImage ? dlg('chooseADifferentPhoto') : dlg('choosePhoto') }}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
@@ -4449,16 +4437,16 @@ async function deletePort(port) {
                 </label>
 
                 <button v-if="pendingImage" type="button" class="secondary-button" @click="setPendingImage(null)">
-                  Auswahl entfernen
+                  {{ dlg('removeSelection') }}
                 </button>
 
-                <small>Wird beim Speichern mit hochgeladen. JPEG, PNG, WebP oder AVIF, höchstens 4 MB.</small>
+                <small>{{ dlg('uploadedWhenYouSave') }}</small>
               </div>
 
               <!-- Bearbeiten: sofort hochladen -->
               <div v-else class="device-image-actions">
                 <label class="secondary-button device-image-upload">
-                  {{ imageUploading ? 'Wird übertragen …' : editingDevice.image_url ? 'Foto ersetzen' : 'Foto auswählen' }}
+                  {{ imageUploading ? dlg('uploading') : editingDevice.image_url ? dlg('replacePhoto') : dlg('choosePhoto') }}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
@@ -4473,10 +4461,10 @@ async function deletePort(port) {
                   class="secondary-button"
                   @click="removeDeviceImage"
                 >
-                  Foto entfernen
+                  {{ dlg('removePhoto') }}
                 </button>
 
-                <small>JPEG, PNG, WebP oder AVIF, höchstens 4 MB.</small>
+                <small>{{ dlg('jpegPngWebpOr') }}</small>
               </div>
             </div>
           </div>
@@ -4488,7 +4476,7 @@ async function deletePort(port) {
               class="danger-button modal-footer-start"
               @click="deleteDeviceFromForm"
             >
-              Gerät löschen …
+              {{ dlg('deleteDevice') }}
             </button>
 
             <button
@@ -4496,7 +4484,7 @@ async function deletePort(port) {
               class="secondary-button"
               @click="showDeviceForm = false"
             >
-              Abbrechen
+              {{ dlg('cancel') }}
             </button>
 
             <button
@@ -4504,7 +4492,7 @@ async function deletePort(port) {
               class="primary-button"
               :disabled="!!validateDevicePosition()"
             >
-              Speichern
+              {{ dlg('save') }}
             </button>
           </div>
         </form>
