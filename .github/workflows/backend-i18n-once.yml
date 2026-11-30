@@ -1,0 +1,305 @@
+name: Backend i18n (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/backend-i18n-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Guard
+        run: test ! -e backend/lang/en/rackview.php
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          BS = chr(92)
+          NL = chr(10)
+          TB = chr(9)
+          ROOT = '.'
+          CTRL = 'backend/app/Http/Controllers/Api'
+          L = []
+          def add(key, de, en, raw=None):
+              L.append((key, de, en, raw))
+          add('common.name_required', 'Bitte einen Namen angeben.', 'Please enter a name.')
+          add('common.name_max', 'Der Name darf höchstens 255 Zeichen lang sein.', 'The name must not be longer than 255 characters.')
+          add('common.email_required', 'Bitte eine E-Mail-Adresse angeben.', 'Please enter an email address.')
+          add('common.email_invalid', 'Das ist keine gültige E-Mail-Adresse.', 'That is not a valid email address.')
+          add('common.email_max', 'Die E-Mail-Adresse darf höchstens 255 Zeichen lang sein.', 'The email address must not be longer than 255 characters.')
+          add('common.email_taken_other', 'Diese E-Mail-Adresse gehört bereits zu einem anderen Konto.', 'This email address already belongs to another account.')
+          add('common.email_taken', 'Zu dieser E-Mail-Adresse gibt es schon ein Konto.', 'An account with this email address already exists.')
+          add('common.password_required', 'Bitte ein Passwort angeben.', 'Please enter a password.')
+          add('common.password_min', 'Das Passwort muss mindestens 10 Zeichen lang sein.', 'The password must be at least 10 characters long.')
+          add('common.password_max', 'Das Passwort darf höchstens 255 Zeichen lang sein.', 'The password must not be longer than 255 characters.')
+          add('common.password_mismatch', 'Die beiden Passwörter stimmen nicht überein.', 'The two passwords do not match.')
+          add('auth.email_required', 'Bitte die E-Mail-Adresse angeben.', 'Please enter the email address.')
+          add('auth.password_required', 'Bitte das Passwort angeben.', 'Please enter the password.')
+          add('auth.failed', 'E-Mail-Adresse oder Passwort ist falsch.', 'The email address or password is incorrect.')
+          add('auth.login_expired', 'Die Anmeldung ist abgelaufen. Bitte gib dein Passwort erneut ein.', 'Your sign-in has expired. Please enter your password again.')
+          add('auth.login_again', 'Bitte melde dich erneut an.', 'Please sign in again.')
+          add('auth.too_many_codes', 'Zu viele falsche Codes. Bitte melde dich erneut an.', 'Too many incorrect codes. Please sign in again.')
+          add('auth.code_invalid', 'Der Code ist ungültig. Nimm den aktuellen Code aus der App.', 'The code is invalid. Use the current code from the app.')
+          add('auth.recovery_invalid', 'Dieser Wiederherstellungscode ist ungültig oder wurde schon verwendet.', 'This recovery code is invalid or has already been used.')
+          add('auth.registration_disabled', 'Die Registrierung ist abgeschaltet.', 'Registration is disabled.')
+          add('auth.logged_out', 'Abgemeldet.', 'Signed out.')
+          add('account.current_required', 'Bitte das aktuelle Passwort angeben.', 'Please enter your current password.')
+          add('account.current_wrong', 'Das aktuelle Passwort ist falsch.', 'The current password is incorrect.')
+          add('account.new_required', 'Bitte ein neues Passwort angeben.', 'Please enter a new password.')
+          add('account.new_min', 'Das neue Passwort muss mindestens 10 Zeichen lang sein.', 'The new password must be at least 10 characters long.')
+          add('account.new_max', 'Das neue Passwort darf höchstens 255 Zeichen lang sein.', 'The new password must not be longer than 255 characters.')
+          add('account.new_mismatch', 'Die beiden neuen Passwörter stimmen nicht überein.', 'The two new passwords do not match.')
+          add('account.password_changed', 'Passwort geändert. Andere Geräte, auf denen du angemeldet warst, wurden abgemeldet.', 'Password changed. Other devices where you were signed in have been signed out.')
+          add('account.own_password_required', 'Bitte dein Passwort angeben.', 'Please enter your password.')
+          add('account.own_password_wrong', 'Das Passwort ist falsch.', 'The password is incorrect.')
+          add('account.password_confirmed', 'Passwort bestätigt.', 'Password confirmed.')
+          add('account.only_admin', 'Du bist der einzige Admin. Ernenne zuerst ein anderes Konto zum Admin.', 'You are the only admin. Make another account an admin first.')
+          add('account.deleted', 'Konto gelöscht.', 'Account deleted.')
+          add('account.use_settings', 'Dein eigenes Passwort änderst du oben unter „Passwort ändern“.', 'You change your own password above under “Change password”.', 'Dein eigenes Passwort änderst du oben unter „Passwort ändern".')
+          add('account.no_self_demote', 'Du kannst dir die Adminrechte nicht selbst entziehen.', 'You cannot remove your own admin rights.')
+          add('account.no_self_delete', 'Das eigene Konto kann nicht gelöscht werden.', 'Your own account cannot be deleted.')
+          add('twofactor.already_active', 'Die Zwei-Faktor-Anmeldung ist bereits aktiv.', 'Two-factor authentication is already active.')
+          add('twofactor.code_required', 'Bitte den Code aus der App eingeben.', 'Please enter the code from the app.')
+          add('twofactor.start_first', 'Bitte die Einrichtung zuerst starten.', 'Please start the setup first.')
+          add('twofactor.code_wrong', 'Der Code stimmt nicht. Prüfe, ob die Uhrzeit auf dem Handy stimmt, und nimm den nächsten Code.', 'The code is incorrect. Check that the time on your phone is correct and use the next code.')
+          add('twofactor.not_active', 'Die Zwei-Faktor-Anmeldung ist nicht aktiv.', 'Two-factor authentication is not active.')
+          add('oidc.rejected', 'Der Anbieter hat die Anmeldung abgelehnt.', 'The provider rejected the sign-in.')
+          add('oidc.expired', 'Die Anmeldung ist abgelaufen. Bitte noch einmal versuchen.', 'The sign-in has expired. Please try again.')
+          add('oidc.unmatched', 'Die Anmeldung konnte nicht zugeordnet werden.', 'The sign-in could not be matched.')
+          add('oidc.no_email', 'Der Anbieter hat keine E-Mail-Adresse mitgeschickt.', 'The provider did not send an email address.')
+          add('oidc.unverified', 'Zu dieser E-Mail-Adresse gibt es schon ein Konto, der Anbieter hat sie aber nicht bestätigt.', 'An account with this email address already exists, but the provider has not verified it.')
+          add('device.deleted', 'Gerät erfolgreich gelöscht.', 'Device deleted successfully.')
+          add('device.needs_rack', 'Dieses Gerät steht an einem Standort und hat keine Position im Rack.', 'This device is at a location and has no position in a rack.')
+          add('device.rack_xor_location', 'Ein Gerät steht entweder in einem Rack oder an einem Standort – nicht in beidem und nicht nirgends.', 'A device is either in a rack or at a location – not in both and not in neither.')
+          add('device.outside_rack', 'Das Gerät liegt außerhalb des Racks. Erlaubt: HE 1 bis %d.', 'The device is outside the rack. Allowed: U 1 to %d.')
+          add('device.unit_conflict', 'HE-Konflikt mit Gerät "%s" bei HE %d–%d (%s).', 'Rack unit conflict with device "%s" at U %d–%d (%s).')
+          add('device.side_front', 'nur vorne', 'front only')
+          add('device.side_rear', 'nur hinten', 'rear only')
+          add('device.side_full', 'volle Tiefe', 'full depth')
+          add('device.image_missing_upload', 'Es wurde keine Datei übermittelt.', 'No file was uploaded.')
+          add('device.image_not_image', 'Die Datei ist kein Bild.', 'The file is not an image.')
+          add('device.image_formats', 'Erlaubt sind JPEG, PNG, WebP und AVIF.', 'Allowed formats are JPEG, PNG, WebP and AVIF.')
+          add('device.image_size', 'Das Bild darf höchstens 4 MB groß sein.', 'The image must not be larger than 4 MB.')
+          add('device.image_none', 'Für dieses Gerät ist kein Bild hinterlegt.', 'No image is stored for this device.')
+          add('port.deleted', 'Port gelöscht.', 'Port deleted.')
+          add('location.deleted', 'Standort erfolgreich gelöscht.', 'Location deleted successfully.')
+          add('rack.deleted', 'Rack erfolgreich gelöscht.', 'Rack deleted successfully.')
+          add('connection.deleted', 'Verbindung wurde gelöscht.', 'Connection deleted.')
+          add('connection.port_missing', 'Der ausgewählte Port existiert nicht.', 'The selected port does not exist.')
+          add('connection.source_mismatch', 'Der Quellport gehört nicht zum angegebenen Quellgerät.', 'The source port does not belong to the specified source device.')
+          add('connection.target_mismatch', 'Der Zielport gehört nicht zum angegebenen Zielgerät.', 'The target port does not belong to the specified target device.')
+          add('connection.self', 'Ein Port kann nicht mit sich selbst verbunden werden.', 'A port cannot be connected to itself.')
+          add('connection.in_use', 'Mindestens einer der ausgewählten Ports ist bereits verbunden.', 'At least one of the selected ports is already connected.')
+          add('outlet.no_device', 'Dieses Gerät gibt es nicht.', 'That device does not exist.')
+          add('outlet.self', 'Eine Leiste kann nicht in sich selbst stecken.', 'A power strip cannot be plugged into itself.')
+          add('outlet.already_plugged', '„%s“ steckt schon in „%s“ auf Platz %d.', '“%s” is already plugged into “%s” at position %d.')
+          add('import.not_backup', 'Das ist keine RackView-Sicherung.', 'This is not a RackView backup.')
+          add('import.newer_version', 'Die Datei stammt aus einer neueren Fassung von RackView.', 'The file comes from a newer version of RackView.')
+          add('import.too_many_racks', 'Die Datei enthält zu viele Racks.', 'The file contains too many racks.')
+          add('import.too_many_locations', 'Die Datei enthält zu viele Standorte.', 'The file contains too many locations.')
+          add('import.outlet_free_missing', 'Steckplatz %d an "%s" bleibt frei: das angeschlossene Gerät fehlt in der Datei.', 'Outlet %d on "%s" stays free: the connected device is missing from the file.')
+          add('import.outlet_free_elsewhere', 'Steckplatz %d an "%s" bleibt frei: das Gerät steckt in der Datei schon an anderer Stelle.', 'Outlet %d on "%s" stays free: the device is already plugged in elsewhere in the file.')
+          LITERAL_COUNT = len(L)
+          add('import.number', 'Nummer :nr', 'number :nr')
+          add('import.too_many_devices', 'Mehr als :max Geräte: der Rest der Datei wurde übergangen.', 'More than :max devices: the rest of the file was ignored.')
+          add('import.location_invalid', 'Standort :nr übersprungen: kein gültiger Eintrag.', 'Location :nr skipped: not a valid entry.')
+          add('import.location_skipped', 'Standort ":name" übersprungen: :reason', 'Location ":name" skipped: :reason')
+          add('import.rack_invalid', 'Rack :nr übersprungen: kein gültiger Eintrag.', 'Rack :nr skipped: not a valid entry.')
+          add('import.rack_skipped', 'Rack ":name" übersprungen: :reason', 'Rack ":name" skipped: :reason')
+          add('import.device_invalid', 'Gerät :nr in ":where" übersprungen: kein gültiger Eintrag.', 'Device :nr in ":where" skipped: not a valid entry.')
+          add('import.device_skipped', 'Gerät ":name" übersprungen: :reason', 'Device ":name" skipped: :reason')
+          add('import.device_outside_rack', 'Gerät ":name" übersprungen: liegt mit HE :start–:end außerhalb des Racks ":rack" (:units HE).', 'Device ":name" skipped: U :start–:end is outside the rack ":rack" (:units U).')
+          add('import.device_too_many_ports', 'Gerät ":name": mehr als :max Ports, der Rest wurde übergangen.', 'Device ":name": more than :max ports, the rest was ignored.')
+          add('import.port_skipped', 'Port ":name" an ":device" übersprungen: :reason', 'Port ":name" on ":device" skipped: :reason')
+          add('import.port_duplicate', 'Port ":name" an ":device" kommt doppelt vor und wurde einmal übersprungen.', 'Port ":name" on ":device" appears more than once; the duplicate was skipped.')
+          add('import.device_too_many_outlets', 'Gerät ":name": mehr als :max Steckplätze, der Rest wurde übergangen.', 'Device ":name": more than :max outlets, the rest was ignored.')
+          add('import.outlet_skipped', 'Steckplatz :nr an ":device" übersprungen: :reason', 'Outlet :nr on ":device" skipped: :reason')
+          add('import.outlet_duplicate', 'Steckplatz :position an ":device" kommt doppelt vor und wurde einmal übersprungen.', 'Outlet :position on ":device" appears more than once; the duplicate was skipped.')
+          add('import.connection_ports_missing', 'Verbindung :nr übersprungen: einer der beiden Ports fehlt in der Datei.', 'Connection :nr skipped: one of the two ports is missing from the file.')
+          add('import.connection_same_port', 'Verbindung :nr übersprungen: Quelle und Ziel sind derselbe Port.', 'Connection :nr skipped: source and target are the same port.')
+          add('import.connection_port_in_use', 'Verbindung :nr übersprungen: einer der Ports ist bereits verbunden.', 'Connection :nr skipped: one of the ports is already connected.')
+          add('import.name_taken_rack', 'Der Name ":name" ist schon vergeben, das Rack heißt jetzt ":new".', 'The name ":name" is already taken; the rack is now called ":new".')
+          add('import.name_taken_location', 'Der Name ":name" ist schon vergeben, der Standort heißt jetzt ":new".', 'The name ":name" is already taken; the location is now called ":new".')
+          NR = "['nr' => $nr + 1]"
+          NN = "$roh['name'] ?? __('rackview.import.number', ['nr' => $nr + 1])"
+          IMPORT_PATCHES = [
+           ("$hinweise[] = 'Mehr als '.self::MAX_GERAETE.' Geräte: der Rest der Datei wurde übergangen.';", "$hinweise[] = __('rackview.import.too_many_devices', ['max' => self::MAX_GERAETE]);"),
+           ("$hinweise[] = 'Standort '.($nr + 1).' übersprungen: kein gültiger Eintrag.';", "$hinweise[] = __('rackview.import.location_invalid', " + NR + ");"),
+           ("""$hinweise[] = 'Standort "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: ' .$pruefung->errors()->first();""", "$hinweise[] = __('rackview.import.location_skipped', [¶    'name' => $this->kurz(" + NN + "),¶    'reason' => $pruefung->errors()->first(),¶]);"),
+           ("$hinweise[] = 'Rack '.($nr + 1).' übersprungen: kein gültiger Eintrag.';", "$hinweise[] = __('rackview.import.rack_invalid', " + NR + ");"),
+           ("""$hinweise[] = 'Rack "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: ' .$pruefung->errors()->first();""", "$hinweise[] = __('rackview.import.rack_skipped', [¶    'name' => $this->kurz(" + NN + "),¶    'reason' => $pruefung->errors()->first(),¶]);"),
+           ("""$hinweise[] = 'Gerät '.($nr + 1).' in "'.$wo.'" übersprungen: kein gültiger Eintrag.';""", "$hinweise[] = __('rackview.import.device_invalid', ['nr' => $nr + 1, 'where' => $wo]);"),
+           ("""$hinweise[] = 'Gerät "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: ' .$pruefung->errors()->first();""", "$hinweise[] = __('rackview.import.device_skipped', [¶    'name' => $this->kurz(" + NN + "),¶    'reason' => $pruefung->errors()->first(),¶]);"),
+           ("""$hinweise[] = 'Gerät "'.$this->kurz($geraet['name']).'" übersprungen: ' ."liegt mit HE {$geraet['start_unit']}–{$ende} außerhalb des Racks " .'"'.$rack['name'].'" ('.$rack['height_units'].' HE).';""", "$hinweise[] = __('rackview.import.device_outside_rack', [¶    'name' => $this->kurz($geraet['name']),¶    'start' => $geraet['start_unit'],¶    'end' => $ende,¶    'rack' => $rack['name'],¶    'units' => $rack['height_units'],¶]);"),
+           ("""$hinweise[] = 'Gerät "'.$this->kurz($geraet).'": mehr als '.self::MAX_PORTS.' Ports, der Rest wurde übergangen.';""", "$hinweise[] = __('rackview.import.device_too_many_ports', ['name' => $this->kurz($geraet), 'max' => self::MAX_PORTS]);"),
+           ("""$hinweise[] = 'Port "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))) .'" an "'.$this->kurz($geraet).'" übersprungen: '.$pruefung->errors()->first();""", "$hinweise[] = __('rackview.import.port_skipped', [¶    'name' => $this->kurz(" + NN + "),¶    'device' => $this->kurz($geraet),¶    'reason' => $pruefung->errors()->first(),¶]);"),
+           ("""$hinweise[] = 'Port "'.$this->kurz($port['name']).'" an "'.$this->kurz($geraet).'" kommt doppelt vor und wurde einmal übersprungen.';""", "$hinweise[] = __('rackview.import.port_duplicate', [¶    'name' => $this->kurz($port['name']),¶    'device' => $this->kurz($geraet),¶]);"),
+           ("""$hinweise[] = 'Gerät "'.$this->kurz($geraet).'": mehr als '.PowerOutletSync::MAX_OUTLETS .' Steckplätze, der Rest wurde übergangen.';""", "$hinweise[] = __('rackview.import.device_too_many_outlets', [¶    'name' => $this->kurz($geraet),¶    'max' => PowerOutletSync::MAX_OUTLETS,¶]);"),
+           ("""$hinweise[] = 'Steckplatz '.($nr + 1).' an "'.$this->kurz($geraet).'" übersprungen: ' .$pruefung->errors()->first();""", "$hinweise[] = __('rackview.import.outlet_skipped', [¶    'nr' => $nr + 1,¶    'device' => $this->kurz($geraet),¶    'reason' => $pruefung->errors()->first(),¶]);"),
+           ("""$hinweise[] = 'Steckplatz '.$platz['position'].' an "'.$this->kurz($geraet) .'" kommt doppelt vor und wurde einmal übersprungen.';""", "$hinweise[] = __('rackview.import.outlet_duplicate', [¶    'position' => $platz['position'],¶    'device' => $this->kurz($geraet),¶]);"),
+           ("$hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: einer der beiden Ports fehlt in der Datei.';", "$hinweise[] = __('rackview.import.connection_ports_missing', " + NR + ");"),
+           ("$hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: Quelle und Ziel sind derselbe Port.';", "$hinweise[] = __('rackview.import.connection_same_port', " + NR + ");"),
+           ("$hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: einer der Ports ist bereits verbunden.';", "$hinweise[] = __('rackview.import.connection_port_in_use', " + NR + ");"),
+           ("""$hinweise[] = 'Der Name "'.$this->kurz($name).'" ist schon vergeben, ' .($wort === 'Rack' ? 'das Rack' : 'der Standort').' heißt jetzt "'.$versuch.'".';""", "$hinweise[] = __($wort === 'Rack' ? 'rackview.import.name_taken_rack' : 'rackview.import.name_taken_location', [¶    'name' => $this->kurz($name),¶    'new' => $versuch,¶]);"),
+          ]
+          IMPORT_PATCHES = [(a, b.replace('¶', NL)) for a, b in IMPORT_PATCHES]
+          MIDDLEWARE = """<?php
+
+          namespace App¬Http¬Middleware;
+
+          use Closure;
+          use Illuminate¬Http¬Request;
+          use Symfony¬Component¬HttpFoundation¬Response;
+
+          /**
+           * Antwortsprache pro Anfrage: Das Frontend schickt die gewaehlte Sprache im
+           * Header X-Language. Fehlt er oder ist er unbekannt, gilt app.locale.
+           */
+          class SetLocale
+          {
+              public const SUPPORTED = ['en', 'de'];
+
+              public function handle(Request $request, Closure $next): Response
+              {
+                  $wunsch = strtolower(substr((string) $request->header('X-Language', ''), 0, 2));
+
+                  if (in_array($wunsch, self::SUPPORTED, true)) {
+                      app()->setLocale($wunsch);
+                  }
+
+                  return $next($request);
+              }
+          }
+          """.replace('¬', BS)
+          MSGS = {
+           'sessionExpiredSignIn': ('Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.', 'Your session has expired. Please sign in again.'),
+           'tooManyLoginAttempts': ('Zu viele Anmeldeversuche. Bitte eine Minute warten.', 'Too many sign-in attempts. Please wait a minute.'),
+           'tooManyAttempts': ('Zu viele Versuche. Bitte eine Minute warten.', 'Too many attempts. Please wait a minute.'),
+           'tooManyNewAccounts': ('Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen.', 'Too many new accounts from this address. Please try again later.'),
+          }
+          APP_PATCHES = [
+           ("import { uebersetzen } from './i18n/index.js'", "import { sprache as aktiveSprache, uebersetzen } from './i18n/index.js'"),
+           ("  return treffer ? { 'X-XSRF-TOKEN': decodeURIComponent(treffer[1]) } : {}", "  return {¶    'X-Language': aktiveSprache.value,¶    ...(treffer ? { 'X-XSRF-TOKEN': decodeURIComponent(treffer[1]) } : {}),¶  }"),
+           ("`HTTP-Fehler ${response.status}`", "mld('httpErrorStatus', { status: response.status })"),
+           ("'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'", "mld('sessionExpiredSignIn')"),
+           ("'Zu viele Anmeldeversuche. Bitte eine Minute warten.'", "mld('tooManyLoginAttempts')"),
+           ("'Zu viele Versuche. Bitte eine Minute warten.'", "mld('tooManyAttempts')"),
+           ("'Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen.'", "mld('tooManyNewAccounts')"),
+          ]
+          APP_PATCHES = [(a, b.replace('¶', NL)) for a, b in APP_PATCHES]
+          def q(s):
+              return "'" + s.replace(BS, BS + BS).replace("'", BS + "'") + "'"
+          def lang(idx):
+              tree = {}
+              for e in L:
+                  g, n = e[0].split('.', 1)
+                  tree.setdefault(g, {})[n] = e[idx]
+              o = ['<?php', '', 'return [']
+              for g, items in tree.items():
+                  o.append('    %s => [' % q(g))
+                  for n, t in items.items():
+                      o.append('        %s => %s,' % (q(n), q(t)))
+                  o.append('    ],')
+              return NL.join(o + ['];', ''])
+          def wsrx(old):
+              SEP = BS + 's+'
+              return re.compile(SEP.join(re.escape(p) for p in re.split(SEP, old.strip())))
+          def ind(text, m, new):
+              ls = text.rfind(NL, 0, m.start()) + 1
+              pad = re.match('[ ' + TB + ']*', text[ls:]).group(0)
+              ln = new.split(NL)
+              return ln[0] + ''.join(NL + pad + x for x in ln[1:])
+          def rd(rel):
+              with open(os.path.join(ROOT, rel), encoding='utf-8') as f:
+                  return f.read()
+          def main():
+              out = {}
+              files = sorted(f for f in os.listdir(os.path.join(ROOT, CTRL)) if f.endswith('.php'))
+              texts = {CTRL + '/' + f: rd(CTRL + '/' + f) for f in files}
+              ip = CTRL + '/ImportController.php'
+              t = texts[ip]
+              for old, new in IMPORT_PATCHES:
+                  found = list(wsrx(old).finditer(t))
+                  assert len(found) == 1, ('import patch', old[:80], len(found))
+                  m = found[0]
+                  t = t[:m.start()] + ind(t, m, new) + t[m.end():]
+              texts[ip] = t
+              for key, de, en, raw in L[:LITERAL_COUNT]:
+                  r = raw if raw is not None else q(de)[1:-1]
+                  lit = "'" + r + "'"
+                  total = 0
+                  for p in texts:
+                      c = texts[p].count(lit)
+                      if c:
+                          texts[p] = texts[p].replace(lit, "__('rackview.%s')" % key)
+                          total += c
+                  assert total >= 1, ('literal not found', key)
+              up = CTRL + '/UserController.php'
+              t = texts[up]
+              head = '    private const MELDUNGEN = [' + NL
+              i = t.index(head)
+              j = t.index(NL + '    ];' + NL, i)
+              assert t.count('self::MELDUNGEN') == 2
+              body = t[i + len(head):j]
+              t = t[:i] + '    private static function meldungen(): array' + NL + '    {' + NL + '        return [' + NL + body + NL + '        ];' + NL + '    }' + NL + t[j + len(NL + '    ];' + NL):]
+              texts[up] = t.replace('self::MELDUNGEN', 'self::meldungen()')
+              known = {e[0] for e in L}
+              for p, txt in texts.items():
+                  for k in re.findall("'rackview[.]([a-z]+[.][a-z_]+)'", txt):
+                      assert k in known, ('unknown key', k, p)
+                  assert not re.search('const [A-Z_]+ = ' + re.escape('[') + '[^;]*__' + re.escape('('), txt, re.S), ('__() in constant', p)
+              out.update(texts)
+              boot = rd('backend/bootstrap/app.php')
+              anchor = '->withMiddleware(function (Middleware $middleware): void {'
+              assert boot.count(anchor) == 1 and 'SetLocale' not in boot
+              out['backend/bootstrap/app.php'] = boot.replace(anchor, anchor + NL + '        // Antwortsprache aus dem Header X-Language' + NL + '        $middleware->append(' + BS + 'App' + BS + 'Http' + BS + 'Middleware' + BS + 'SetLocale::class);' + NL, 1)
+              out['backend/app/Http/Middleware/SetLocale.php'] = MIDDLEWARE
+              out['backend/lang/en/rackview.php'] = lang(2)
+              out['backend/lang/de/rackview.php'] = lang(1)
+              av = rd('frontend/src/App.vue')
+              for old, new in APP_PATCHES:
+                  assert av.count(old) == 1, ('App.vue', old[:60], av.count(old))
+                  av = av.replace(old, new)
+              out['frontend/src/App.vue'] = av
+              for lg, i in (('en', 1), ('de', 0)):
+                  rel = 'frontend/src/i18n/locales/%s/meldungen.json' % lg
+                  data = json.loads(rd(rel))
+                  for k, v in MSGS.items():
+                      assert k not in data, ('key exists', k)
+                      data[k] = v[i]
+                  out[rel] = json.dumps(data, ensure_ascii=False, indent=2) + NL
+              for rel, txt in out.items():
+                  p = os.path.join(ROOT, rel)
+                  os.makedirs(os.path.dirname(p), exist_ok=True)
+                  with open(p, 'w', encoding='utf-8', newline='') as f:
+                      f.write(txt)
+              print('patched', len(out), 'files')
+          main()
+          PY
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Lint PHP
+        run: |
+          for f in $(git ls-files -m -o --exclude-standard backend | grep '[.]php$'); do php -l "$f"; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend frontend/src
+          git commit -m "Translate backend messages: language-aware API (X-Language) with en/de lang files"
+          git push origin HEAD:eng-trans
