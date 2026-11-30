@@ -42,6 +42,7 @@ import {
 } from './lib/ports.js'
 
 const dlg = (schluessel, werte) => uebersetzen('dialoge.' + schluessel, werte)
+const mld = (schluessel, werte) => uebersetzen('meldungen.' + schluessel, werte)
 
 const API_BASE = '/api'
 
@@ -983,7 +984,7 @@ async function oeffneGeraetAusLink(id) {
   const device = allDevices.value.find((item) => Number(item.id) === Number(id))
 
   if (!device) {
-    showError('Dieses Gerät gibt es nicht (mehr) in deinem Bereich.')
+    showError(mld('thisDeviceDoesNot'))
     return
   }
 
@@ -1029,18 +1030,18 @@ async function onImported(ergebnis) {
 
   const wort = (anzahl, einzahl, mehrzahl) => `${anzahl} ${anzahl === 1 ? einzahl : mehrzahl}`
 
-  const teile = [wort(ergebnis.racks, 'Rack', 'Racks')]
+  const teile = [wort(ergebnis.racks, mld('rack'), mld('racks'))]
 
   // Standorte nur nennen, wenn die Datei welche mitgebracht hat
-  if (ergebnis.standorte) teile.push(wort(ergebnis.standorte, 'Standort', 'Standorte'))
+  if (ergebnis.standorte) teile.push(wort(ergebnis.standorte, mld('location'), mld('locations')))
 
   teile.push(
-    wort(ergebnis.geraete, 'Gerät', 'Geräte'),
-    wort(ergebnis.ports, 'Port', 'Ports'),
-    wort(ergebnis.verbindungen, 'Verbindung', 'Verbindungen')
+    wort(ergebnis.geraete, mld('device'), mld('devices')),
+    wort(ergebnis.ports, mld('port'), mld('ports')),
+    wort(ergebnis.verbindungen, mld('connection'), mld('connections'))
   )
 
-  showSuccess(`Import abgeschlossen: ${teile.join(', ')}.`)
+  showSuccess(mld('importCompleteListe', { liste: teile.join(', ') }))
 }
 
 // Aus einer Seite (oder der Suche) zu einem Geraet: auswaehlen, ins
@@ -1261,13 +1262,13 @@ async function saveRack() {
         method: 'PUT',
         body: JSON.stringify(payload),
       })
-      showSuccess('Rack erfolgreich aktualisiert.')
+      showSuccess(mld('rackUpdatedSuccessfully'))
     } else {
       await apiRequest('/racks', {
         method: 'POST',
         body: JSON.stringify(payload),
       })
-      showSuccess('Rack erfolgreich angelegt.')
+      showSuccess(mld('rackCreatedSuccessfully'))
     }
 
     showRackForm.value = false
@@ -1280,7 +1281,7 @@ async function saveRack() {
 async function deleteRack(rack) {
   if (
     !confirm(
-      `Rack "${rack.name}" wirklich löschen? Alle Geräte darin werden ebenfalls entfernt.`
+      mld('reallyDeleteRackName', { name: rack.name })
     )
   ) {
     return false
@@ -1299,7 +1300,7 @@ async function deleteRack(rack) {
       selectedDevice.value = null
     }
 
-    showSuccess('Rack erfolgreich gelöscht.')
+    showSuccess(mld('rackDeletedSuccessfully'))
     await loadRacks()
     await loadConnections()
 
@@ -1341,13 +1342,13 @@ async function saveLocation() {
         method: 'PUT',
         body: JSON.stringify(payload),
       })
-      showSuccess('Standort erfolgreich aktualisiert.')
+      showSuccess(mld('locationUpdatedSuccessfully'))
     } else {
       await apiRequest('/locations', {
         method: 'POST',
         body: JSON.stringify(payload),
       })
-      showSuccess('Standort erfolgreich angelegt.')
+      showSuccess(mld('locationCreatedSuccessfully'))
     }
 
     showLocationForm.value = false
@@ -1363,17 +1364,17 @@ async function deleteLocation(ort) {
   ).length
 
   const warnung = anzahl
-    ? `\n\nDie ${anzahl} ${anzahl === 1 ? 'Gerät' : 'Geräte'} dort werden mitgelöscht – samt Ports und Verbindungen.`
+    ? mld('theAnzahlGeraeteThere', { anzahl, geraete: anzahl === 1 ? mld('device') : mld('devices') })
     : ''
 
-  if (!confirm(`Standort "${ort.name}" wirklich löschen?${warnung}`)) return false
+  if (!confirm(mld('reallyDeleteLocationName', { name: ort.name }) + warnung)) return false
 
   clearMessages()
 
   try {
     await apiRequest(`/locations/${ort.id}`, { method: 'DELETE' })
 
-    showSuccess('Standort erfolgreich gelöscht.')
+    showSuccess(mld('locationDeletedSuccessfully'))
     await loadRacks()
     await loadConnections()
 
@@ -1401,7 +1402,7 @@ async function deleteRackFromForm() {
 // gewaehlt, wird das erste vorbelegt; im Formular laesst es sich aendern.
 async function openNewDeviceFromView() {
   if (!racks.value.length && !locations.value.length) {
-    showError('Lege zuerst ein Rack oder einen Standort an – ein Gerät braucht beides nicht, aber eines davon.')
+    showError(mld('createARackOr'))
     return
   }
 
@@ -1583,21 +1584,21 @@ function useNextFreePosition() {
 
   if (height < 1 || height > rackHeight || end > rackHeight) {
     showError(
-      `Für ein Gerät mit ${height} HE ist keine passende freie Position verfügbar.`
+      mld('noSuitableFreePosition', { height })
     )
     return
   }
 
   if (hasConflict(nextUnit, height)) {
     showError(
-      `Für ein Gerät mit ${height} HE ist keine zusammenhängende freie Position verfügbar.`
+      mld('noContiguousFreePosition', { height })
     )
     return
   }
 
   deviceForm.value.start_unit = nextUnit
   showSuccess(
-    `Nächste freie Position: U${nextUnit} für ${height} HE.`
+    mld('nextFreePositionU', { unit: nextUnit, height })
   )
 }
 
@@ -1684,11 +1685,11 @@ function validateDevicePoe() {
   if (!poe) return ''
 
   if (!netz) {
-    return 'Trage zuerst die Anzahl der Netzwerkports ein – die PoE-Ports sind ein Teil davon.'
+    return mld('enterTheNumberOf')
   }
 
   if (poe > netz) {
-    return `Es kann nicht mehr PoE-Ports (${poe}) als Netzwerkports (${netz}) geben.`
+    return mld('thereCannotBeMore', { poe, netz })
   }
 
   return ''
@@ -1704,24 +1705,24 @@ function validateDevicePosition() {
   const end = start + height - 1
 
   if (!Number.isInteger(start) || start < 1) {
-    return 'Die Start-Unit muss mindestens 1 sein.'
+    return mld('theStartUnitMust')
   }
 
   if (!Number.isInteger(height) || height < 1) {
-    return 'Die Gerätehöhe muss mindestens 1 HE sein.'
+    return mld('theDeviceHeightMust')
   }
 
   if (end > rackHeight) {
-    return `Das Gerät passt nicht ins Rack. Maximal ${rackHeight} HE verfügbar.`
+    return mld('theDeviceDoesNot', { rackHeight })
   }
 
   const konflikt = findeKonflikt(start, height)
 
   if (konflikt) {
     const seite = getMountSide(konflikt)
-    const wo = seite === 'full' ? 'volle Tiefe' : seite === 'front' ? 'nur vorne' : 'nur hinten'
+    const wo = seite === 'full' ? mld('fullDepth') : seite === 'front' ? mld('frontOnly') : mld('rearOnly')
 
-    return `Belegt durch „${konflikt.name}" (${wo}).`
+    return mld('occupiedByNameWo', { name: konflikt.name, wo })
   }
 
   return ''
@@ -1763,7 +1764,7 @@ async function uploadImageFile(deviceId, datei) {
 
   if (!antwort.ok) {
     throw new Error(
-      ergebnis?.errors?.image?.[0] || ergebnis?.message || `HTTP-Fehler ${antwort.status}`
+      ergebnis?.errors?.image?.[0] || ergebnis?.message || mld('httpErrorStatus', { status: antwort.status })
     )
   }
 
@@ -1780,7 +1781,7 @@ async function uploadImageForSelected(datei) {
 
   try {
     await uploadImageFile(device.id, datei)
-    showSuccess('Foto gespeichert.')
+    showSuccess(mld('photoSaved'))
 
     await loadDevices(selectedRack.value.id)
     selectedDevice.value = devices.value.find((item) => item.id === device.id) || selectedDevice.value
@@ -1806,7 +1807,7 @@ async function uploadDeviceImage(event) {
 
   try {
     editingDevice.value = await uploadImageFile(editingDevice.value.id, datei)
-    showSuccess('Foto gespeichert.')
+    showSuccess(mld('photoSaved'))
 
     await loadDevices(selectedRack.value.id)
   } catch (error) {
@@ -1818,7 +1819,7 @@ async function uploadDeviceImage(event) {
 
 async function removeDeviceImage() {
   if (!editingDevice.value?.image_url) return
-  if (!confirm('Hinterlegtes Foto entfernen?')) return
+  if (!confirm(mld('removeTheStoredPhoto'))) return
 
   clearMessages()
 
@@ -1828,7 +1829,7 @@ async function removeDeviceImage() {
       { method: 'DELETE' }
     )
 
-    showSuccess('Foto entfernt.')
+    showSuccess(mld('photoRemoved'))
 
     await loadDevices(selectedRack.value.id)
   } catch (error) {
@@ -1892,12 +1893,12 @@ async function saveDevice() {
           ? locations.value.find((ort) => Number(ort.id) === Number(payload.location_id))
           : racks.value.find((rack) => Number(rack.id) === Number(rackId))
 
-        showSuccess(`Gerät nach „${ziel ? ziel.name : 'anderswohin'}" verschoben.`)
+        showSuccess(mld('deviceMovedToZiel', { ziel: ziel ? ziel.name : mld('elsewhere') }))
 
         // Das alte Rack ist jetzt eine Einheit leerer
         if (bisherigesRack) await loadDevices(bisherigesRack)
       } else {
-        showSuccess('Gerät erfolgreich aktualisiert.')
+        showSuccess(mld('deviceUpdatedSuccessfully'))
       }
     } else {
       const neu = await apiRequest('/devices', {
@@ -1920,9 +1921,9 @@ async function saveDevice() {
 
       // showSuccess wuerde eine vorherige Fehlermeldung ueberschreiben
       if (bildFehler) {
-        showError(`Gerät angelegt, aber das Foto wurde nicht gespeichert: ${bildFehler}`)
+        showError(mld('deviceCreatedButThe', { fehler: bildFehler }))
       } else {
-        showSuccess('Gerät erfolgreich angelegt.')
+        showSuccess(mld('deviceCreatedSuccessfully'))
       }
     }
 
@@ -1951,7 +1952,7 @@ async function saveDevice() {
 async function deleteDevice(device) {
   if (
     !confirm(
-      `Gerät "${device.name}" wirklich löschen? Seine Ports und Verbindungen werden ebenfalls entfernt.`
+      mld('reallyDeleteDeviceName', { name: device.name })
     )
   ) {
     return false
@@ -1974,7 +1975,7 @@ async function deleteDevice(device) {
       selectedPortDevice.value = null
     }
 
-    showSuccess('Gerät erfolgreich gelöscht.')
+    showSuccess(mld('deviceDeletedSuccessfully'))
 
     // Die ganze Liste neu holen: Das Geraet kann in einem Rack oder an
     // einem Standort gestanden haben.
@@ -2497,16 +2498,16 @@ function isPortUsed(deviceId, portId) {
 async function saveConnection() {
   try {
     const payload = { ...connectionForm.value, source_device_id: Number(connectionForm.value.source_device_id), source_port_id: Number(connectionForm.value.source_port_id), target_device_id: Number(connectionForm.value.target_device_id), target_port_id: Number(connectionForm.value.target_port_id), cable_length: connectionForm.value.cable_length ? String(connectionForm.value.cable_length) + (String(connectionForm.value.cable_length).includes('m') ? '' : ' m') : null }
-    if (payload.source_device_id === payload.target_device_id && payload.source_port_id === payload.target_port_id) throw new Error('Quellport und Zielport dürfen nicht identisch sein.')
-    if (isPortUsed(payload.source_device_id, payload.source_port_id) || isPortUsed(payload.target_device_id, payload.target_port_id)) throw new Error('Mindestens einer der ausgewählten Ports ist bereits belegt.')
+    if (payload.source_device_id === payload.target_device_id && payload.source_port_id === payload.target_port_id) throw new Error(mld('sourcePortAndTarget'))
+    if (isPortUsed(payload.source_device_id, payload.source_port_id) || isPortUsed(payload.target_device_id, payload.target_port_id)) throw new Error(mld('atLeastOneOf'))
     if (editingConnection.value) await apiRequest(`/port-connections/${editingConnection.value.id}`, { method: 'PUT', body: JSON.stringify(payload) })
     else await apiRequest('/port-connections', { method: 'POST', body: JSON.stringify(payload) })
-    showConnectionForm.value = false; await loadConnections(); await refreshPortOverview(); showSuccess('Verbindung gespeichert.')
+    showConnectionForm.value = false; await loadConnections(); await refreshPortOverview(); showSuccess(mld('connectionSaved'))
   } catch (error) { showError(error.message) }
 }
 async function deleteConnection(connection) {
-  if (!confirm('Verbindung wirklich löschen?')) return
-  try { await apiRequest(`/port-connections/${connection.id}`, { method: 'DELETE' }); await loadConnections(); await refreshPortOverview(); showSuccess('Verbindung gelöscht.') } catch (error) { showError(error.message) }
+  if (!confirm(mld('reallyDeleteThisConnection'))) return
+  try { await apiRequest(`/port-connections/${connection.id}`, { method: 'DELETE' }); await loadConnections(); await refreshPortOverview(); showSuccess(mld('connectionDeleted')) } catch (error) { showError(error.message) }
 }
 function connectionsForDevice(device) {
   return connections.value.filter(c => Number(c.source_device_id) === Number(device.id) || Number(c.target_device_id) === Number(device.id))
@@ -2586,7 +2587,7 @@ async function saveOutlet(platz, aenderung, erzwingen = false) {
     )
   } catch (error) {
     if (error.status === 409 && !erzwingen) {
-      if (confirm(`${error.message}\n\nDort ausstecken und hier anschließen?`)) {
+      if (confirm(mld('meldungUnplugItThere', { meldung: error.message }))) {
         await saveOutlet(platz, aenderung, true)
       } else {
         // Auswahl zurueck auf den gespeicherten Stand
@@ -2612,12 +2613,12 @@ async function savePort() {
     await apiRequest(url, { method: editingPort.value ? 'PUT' : 'POST', body: JSON.stringify(portForm.value) })
     showPortForm.value = false
     await loadDevicePorts(selectedDevice.value); await refreshPortOverview()
-    showSuccess('Port gespeichert.')
+    showSuccess(mld('portSaved'))
   } catch (error) { showError(error.message) }
 }
 async function deletePort(port) {
-  if (!confirm(`Port "${port.name}" wirklich löschen?`)) return
-  try { await apiRequest(`/devices/${selectedDevice.value.id}/ports/${port.id}`, { method: 'DELETE' }); await loadDevicePorts(selectedDevice.value); await refreshPortOverview(); showSuccess('Port gelöscht.') } catch (error) { showError(error.message) }
+  if (!confirm(mld('reallyDeletePortName', { name: port.name }))) return
+  try { await apiRequest(`/devices/${selectedDevice.value.id}/ports/${port.id}`, { method: 'DELETE' }); await loadDevicePorts(selectedDevice.value); await refreshPortOverview(); showSuccess(mld('portDeleted')) } catch (error) { showError(error.message) }
 }
 
 </script>
