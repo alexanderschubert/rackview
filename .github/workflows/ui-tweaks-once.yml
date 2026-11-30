@@ -1,0 +1,113 @@
+name: UI tweaks (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/ui-tweaks-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Guard
+        run: "! grep -q spracheTitel frontend/src/components/SettingsView.vue"
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          BS = chr(92)
+          NL = chr(10)
+          SEP = BS + 's+'
+          def rd(p):
+              with open(p, encoding='utf-8') as f:
+                  return f.read()
+          def wr(p, t):
+              with open(p, 'w', encoding='utf-8', newline='') as f:
+                  f.write(t)
+          def rx(old):
+              return re.compile(SEP.join(re.escape(x) for x in re.split(SEP, old.strip())))
+          def once(t, old, new, label):
+              assert t.count(old) == 1, (label, t.count(old))
+              return t.replace(old, new)
+          out = {}
+          p = 'frontend/src/components/Sprachwahl.vue'
+          t = rd(p)
+          t = once(t, '<aside class="sprachwahl" :class=', '<aside v-if="ziel" class="sprachwahl" :class=', 'sprachwahl')
+          out[p] = t
+          p = 'frontend/src/components/SettingsView.vue'
+          t = rd(p)
+          t = once(t, "import { sprache, uebersetzen } from '../i18n/index.js'", "import { sprache, sprachen, spracheSetzen, uebersetzen } from '../i18n/index.js'", 'import')
+          anchor = "const t = (schluessel, werte) => uebersetzen('einstellungen.' + schluessel, werte)"
+          t = once(t, anchor, anchor + NL + "const SPRACHEN = { en: 'English', de: 'Deutsch' }", 'const')
+          m = list(rx('''<section class="panel settings-card"> <div class="settings-heading"> <div> <span class="settings-kicker">{{ t('sicherheit') }}</span> <h2> {{ t('zweiFaktor') }}''').finditer(t))
+          assert len(m) == 1, ('2fa anchor', len(m))
+          SEC = '''<section class="panel settings-card">
+                <div class="settings-heading">
+                  <div>
+                    <span class="settings-kicker">{{ t('spracheKicker') }}</span>
+                    <h2>{{ t('spracheTitel') }}</h2>
+                    <p>{{ t('spracheHinweis') }}</p>
+                  </div>
+                </div>
+
+                <div class="settings-theme" role="group" :aria-label="t('spracheTitel')">
+                  <button
+                    v-for="kennung in sprachen"
+                    :key="kennung"
+                    type="button"
+                    :class="{ aktiv: sprache === kennung }"
+                    :aria-pressed="sprache === kennung"
+                    @click="spracheSetzen(kennung)"
+                  >
+                    <strong>{{ SPRACHEN[kennung] || kennung }}</strong>
+                  </button>
+                </div>
+              </section>'''
+          s0 = m[0].start()
+          t = t[:s0] + SEC + NL + NL + '    ' + t[s0:]
+          r2 = list(rx('''Neues Passwort <input v-model="passwort.neu"''').finditer(t))
+          assert len(r2) == 1, ('neues passwort', len(r2))
+          t = t[:r2[0].start()] + "{{ t('neuesPasswortLabel') }}" + NL + '            <input v-model="passwort.neu"' + t[r2[0].end():]
+          out[p] = t
+          MSG = {
+           'spracheKicker': ('Sprache', 'Language'),
+           'spracheTitel': ('Oberflächensprache', 'Interface language'),
+           'spracheHinweis': ('Wähle die Sprache für Menüs, Beschriftungen und Meldungen. Die Einstellung wird in diesem Browser gespeichert.', 'Choose the language for menus, labels and messages. The setting is saved in this browser.'),
+           'neuesPasswortLabel': ('Neues Passwort', 'New password'),
+          }
+          for lg, i in (('de', 0), ('en', 1)):
+              jp = 'frontend/src/i18n/locales/%s/einstellungen.json' % lg
+              d = json.loads(rd(jp))
+              for k, v in MSG.items():
+                  assert k not in d, ('key exists', k)
+                  d[k] = v[i]
+              out[jp] = json.dumps(d, ensure_ascii=False, indent=2) + NL
+          cp = 'frontend/src/style.css'
+          c = rd(cp)
+          assert 'RV-ALERT-OFFSET' not in c
+          c = c.rstrip() + NL + NL + '/* RV-ALERT-OFFSET: Meldungen neben der Sidebar, nicht dahinter */' + NL + '.app-shell .alert.alert {' + NL + '  margin: 0 32px 16px calc(var(--rv-sidebar-width, 252px) + 48px) !important;' + NL + '}' + NL + '@media (max-width: 850px) {' + NL + '  .app-shell .alert.alert {' + NL + '    margin: 0 16px 14px !important;' + NL + '  }' + NL + '}' + NL
+          out[cp] = c
+          for pth, txt in out.items():
+              wr(pth, txt)
+          print('patched', len(out), 'files')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src
+          git commit -m "Move language selector to settings; keep status messages clear of the sidebar"
+          git push origin HEAD:eng-trans
