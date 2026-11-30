@@ -23,18 +23,21 @@ use Illuminate\Validation\Rule;
  */
 class UserController extends Controller
 {
-    private const MELDUNGEN = [
-        'name.required' => 'Bitte einen Namen angeben.',
-        'name.max' => 'Der Name darf höchstens 255 Zeichen lang sein.',
-        'email.required' => 'Bitte eine E-Mail-Adresse angeben.',
-        'email.email' => 'Das ist keine gültige E-Mail-Adresse.',
-        'email.max' => 'Die E-Mail-Adresse darf höchstens 255 Zeichen lang sein.',
-        'email.unique' => 'Diese E-Mail-Adresse gehört bereits zu einem anderen Konto.',
-        'password.required' => 'Bitte ein Passwort angeben.',
-        'password.min' => 'Das Passwort muss mindestens 10 Zeichen lang sein.',
-        'password.max' => 'Das Passwort darf höchstens 255 Zeichen lang sein.',
-        'password.confirmed' => 'Die beiden Passwörter stimmen nicht überein.',
-    ];
+    private static function meldungen(): array
+    {
+        return [
+        'name.required' => __('rackview.common.name_required'),
+        'name.max' => __('rackview.common.name_max'),
+        'email.required' => __('rackview.common.email_required'),
+        'email.email' => __('rackview.common.email_invalid'),
+        'email.max' => __('rackview.common.email_max'),
+        'email.unique' => __('rackview.common.email_taken_other'),
+        'password.required' => __('rackview.common.password_required'),
+        'password.min' => __('rackview.common.password_min'),
+        'password.max' => __('rackview.common.password_max'),
+        'password.confirmed' => __('rackview.common.password_mismatch'),
+        ];
+    }
 
     public function index(): JsonResponse
     {
@@ -78,7 +81,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:10', 'max:255', 'confirmed'],
             'is_admin' => ['sometimes', 'boolean'],
-        ], self::MELDUNGEN);
+        ], self::meldungen());
 
         $user = Workspace::createAccount(
             $daten['name'],
@@ -101,7 +104,7 @@ class UserController extends Controller
             'is_admin' => ['sometimes', 'boolean'],
             // Handy verloren: Admin schaltet 2FA ab, die Person richtet neu ein
             'disable_two_factor' => ['sometimes', 'boolean'],
-        ], self::MELDUNGEN);
+        ], self::meldungen());
 
         $neuesPasswort = $daten['password'] ?? null;
         $eigenesKonto = $user->is($request->user());
@@ -109,14 +112,14 @@ class UserController extends Controller
         // Das eigene Passwort nur mit dem bisherigen aendern (Profil)
         if ($neuesPasswort && $eigenesKonto) {
             return response()->json([
-                'message' => 'Dein eigenes Passwort änderst du oben unter „Passwort ändern".',
+                'message' => __('rackview.account.use_settings'),
             ], 422);
         }
 
         // Sich selbst die Adminrechte nehmen hiesse, sich auszusperren
         if ($eigenesKonto && array_key_exists('is_admin', $daten) && ! $daten['is_admin']) {
             return response()->json([
-                'message' => 'Du kannst dir die Adminrechte nicht selbst entziehen.',
+                'message' => __('rackview.account.no_self_demote'),
             ], 422);
         }
 
@@ -149,14 +152,14 @@ class UserController extends Controller
         // Sichert zugleich, dass immer mindestens ein Konto bleibt
         if ($user->is($request->user())) {
             return response()->json([
-                'message' => 'Das eigene Konto kann nicht gelöscht werden.',
+                'message' => __('rackview.account.no_self_delete'),
             ], 422);
         }
 
         // Samt Workspace: Racks, Geraete, Ports, Verbindungen, Fotos
         Workspace::deleteAccount($user);
 
-        return response()->json(['message' => 'Konto gelöscht.']);
+        return response()->json(['message' => __('rackview.account.deleted')]);
     }
 
     // Klein geschrieben speichern - PostgreSQL vergleicht sonst

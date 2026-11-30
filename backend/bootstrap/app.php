@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Antwortsprache aus dem Header X-Language
+        $middleware->append(\App\Http\Middleware\SetLocale::class);
+
         // Hinter einem Reverse Proxy (z.B. Nginx Proxy Manager auf Unraid)
         // muessen die X-Forwarded-* Header vertrauenswuerdig behandelt werden,
         // sonst erkennt Laravel HTTPS/Original-IP nicht korrekt.

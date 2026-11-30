@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { uebersetzen } from './i18n/index.js'
+import { sprache as aktiveSprache, uebersetzen } from './i18n/index.js'
 import Sprachwahl from './components/Sprachwahl.vue'
 import DeviceFaceplate from './components/DeviceFaceplate.vue'
 import PortSymbol from './components/PortSymbol.vue'
@@ -275,7 +275,7 @@ async function apiRequest(url, options = {}) {
   }
 
   if (!response.ok) {
-    let message = `HTTP-Fehler ${response.status}`
+    let message = mld('httpErrorStatus', { status: response.status })
 
     if (data?.message) {
       message = data.message
@@ -378,7 +378,10 @@ const loginError = ref('')
 // Anfragen muessen es als Header zuruecksenden.
 function xsrfHeader() {
   const treffer = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)
-  return treffer ? { 'X-XSRF-TOKEN': decodeURIComponent(treffer[1]) } : {}
+  return {
+    'X-Language': aktiveSprache.value,
+    ...(treffer ? { 'X-XSRF-TOKEN': decodeURIComponent(treffer[1]) } : {}),
+  }
 }
 
 const userInitials = computed(() => {
@@ -428,7 +431,7 @@ function sessionEnded() {
 
   currentUser.value = null
   resetAppState()
-  loginError.value = 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'
+  loginError.value = mld('sessionExpiredSignIn')
 
   // Holt zugleich ein frisches CSRF-Cookie fuer die naechste Anmeldung
   apiRequest('/auth/status').catch(() => {})
@@ -496,7 +499,7 @@ async function login(daten, erneut = false) {
     }
 
     loginError.value =
-      error.status === 429 ? 'Zu viele Anmeldeversuche. Bitte eine Minute warten.' : error.message
+      error.status === 429 ? mld('tooManyLoginAttempts') : error.message
   } finally {
     loginBusy.value = false
   }
@@ -526,7 +529,7 @@ async function verifyTwoFactor(daten, erneut = false) {
     if (error.data?.restart) twoFactorPending.value = false
 
     loginError.value =
-      error.status === 429 ? 'Zu viele Versuche. Bitte eine Minute warten.' : error.message
+      error.status === 429 ? mld('tooManyAttempts') : error.message
   } finally {
     loginBusy.value = false
   }
@@ -561,7 +564,7 @@ async function register(daten, erneut = false) {
     }
 
     loginError.value =
-      error.status === 429 ? 'Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen.' : error.message
+      error.status === 429 ? mld('tooManyNewAccounts') : error.message
   } finally {
     loginBusy.value = false
   }

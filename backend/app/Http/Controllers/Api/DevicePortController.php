@@ -64,6 +64,6 @@ class DevicePortController extends Controller {
  }
  public function store(Request $request, Device $device){ $data=$this->data($request); $data['device_id']=$device->id; return response()->json(DevicePort::create($data),201); }
  public function update(Request $request, Device $device, DevicePort $port){ abort_unless($port->device_id===$device->id,404); $port->update($this->data($request,$port)); return $port->fresh(); }
- public function destroy(Device $device, DevicePort $port){ abort_unless($port->device_id===$device->id,404); $port->delete(); return response()->json(['message'=>'Port gelöscht.']); }
+ public function destroy(Device $device, DevicePort $port){ abort_unless($port->device_id===$device->id,404); $port->delete(); return response()->json(['message'=>__('rackview.port.deleted')]); }
  private function data(Request $r, ?DevicePort $port=null): array { return $r->validate(['name'=>['required','string','max:100',Rule::unique('device_ports')->where(fn($q)=>$q->where('device_id',$port?->device_id ?? request()->route('device')->id))->ignore($port?->id)],'port_type'=>['required',Rule::in(['ethernet','sfp','sfp+','sfp28','qsfp','fiber','power','console','usb','other'])],'speed'=>['nullable','string','max:20'],'poe'=>['nullable',Rule::in(['passive','poe','poe+','poe++'])],'status'=>['required',Rule::in(['free','occupied','faulty','disabled'])],'vlan'=>['nullable','string','max:100'],'notes'=>['nullable','string']]); }
 }

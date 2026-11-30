@@ -24,10 +24,10 @@ class DeviceImageController extends Controller
                 'max:4096',
             ],
         ], [
-            'image.required' => 'Es wurde keine Datei übermittelt.',
-            'image.image' => 'Die Datei ist kein Bild.',
-            'image.mimes' => 'Erlaubt sind JPEG, PNG, WebP und AVIF.',
-            'image.max' => 'Das Bild darf höchstens 4 MB groß sein.',
+            'image.required' => __('rackview.device.image_missing_upload'),
+            'image.image' => __('rackview.device.image_not_image'),
+            'image.mimes' => __('rackview.device.image_formats'),
+            'image.max' => __('rackview.device.image_size'),
         ]);
 
         $alt = $device->image_path;
@@ -54,7 +54,7 @@ class DeviceImageController extends Controller
     {
         if (! $device->image_path) {
             return response()->json([
-                'message' => 'Für dieses Gerät ist kein Bild hinterlegt.',
+                'message' => __('rackview.device.image_none'),
             ], 404);
         }
 

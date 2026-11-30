@@ -52,5 +52,9 @@
   "reallyDeletePortName": "Really delete port “{name}”?",
   "reallyDeleteLocationName": "Really delete location “{name}”?",
   "theAnzahlGeraeteThere": "\n\nThe {anzahl} {geraete} there will be deleted as well – along with their ports and connections.",
-  "meldungUnplugItThere": "{meldung}\n\nUnplug it there and connect it here?"
+  "meldungUnplugItThere": "{meldung}\n\nUnplug it there and connect it here?",
+  "sessionExpiredSignIn": "Your session has expired. Please sign in again.",
+  "tooManyLoginAttempts": "Too many sign-in attempts. Please wait a minute.",
+  "tooManyAttempts": "Too many attempts. Please wait a minute.",
+  "tooManyNewAccounts": "Too many new accounts from this address. Please try again later."
 }

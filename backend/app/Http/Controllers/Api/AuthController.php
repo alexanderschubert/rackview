@@ -59,9 +59,9 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
             'remember' => ['sometimes', 'boolean'],
         ], [
-            'email.required' => 'Bitte die E-Mail-Adresse angeben.',
-            'email.email' => 'Das ist keine gültige E-Mail-Adresse.',
-            'password.required' => 'Bitte das Passwort angeben.',
+            'email.required' => __('rackview.auth.email_required'),
+            'email.email' => __('rackview.common.email_invalid'),
+            'password.required' => __('rackview.auth.password_required'),
         ]);
 
         $guard = Auth::guard('web');
@@ -75,7 +75,7 @@ class AuthController extends Controller
             // Bewusst dieselbe Meldung fuer unbekannte E-Mail und falsches
             // Passwort - sonst liesse sich abfragen, welche Konten existieren.
             throw ValidationException::withMessages([
-                'email' => 'E-Mail-Adresse oder Passwort ist falsch.',
+                'email' => __('rackview.auth.failed'),
             ]);
         }
 
@@ -113,7 +113,7 @@ class AuthController extends Controller
         $offen = $this->offeneAnmeldung($request);
 
         if ($offen === null) {
-            return $this->anmeldungNeuStarten($request, 'Die Anmeldung ist abgelaufen. Bitte gib dein Passwort erneut ein.');
+            return $this->anmeldungNeuStarten($request, __('rackview.auth.login_expired'));
         }
 
         $daten = $request->validate([
@@ -124,7 +124,7 @@ class AuthController extends Controller
         $user = User::query()->find($offen['id']);
 
         if (! $user || ! $user->hasTwoFactor()) {
-            return $this->anmeldungNeuStarten($request, 'Bitte melde dich erneut an.');
+            return $this->anmeldungNeuStarten($request, __('rackview.auth.login_again'));
         }
 
         $gueltig = false;
@@ -147,15 +147,15 @@ class AuthController extends Controller
 
             // Nach fuenf falschen Codes muss auch das Passwort neu her
             if ($offen['fehlversuche'] >= 5) {
-                return $this->anmeldungNeuStarten($request, 'Zu viele falsche Codes. Bitte melde dich erneut an.');
+                return $this->anmeldungNeuStarten($request, __('rackview.auth.too_many_codes'));
             }
 
             $request->session()->put('login.2fa', $offen);
 
             throw ValidationException::withMessages([
                 'code' => empty($daten['recovery_code'])
-                    ? 'Der Code ist ungültig. Nimm den aktuellen Code aus der App.'
-                    : 'Dieser Wiederherstellungscode ist ungültig oder wurde schon verwendet.',
+                    ? __('rackview.auth.code_invalid')
+                    : __('rackview.auth.recovery_invalid'),
             ]);
         }
 
@@ -193,7 +193,7 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         if (! config('rackview.registration')) {
-            return response()->json(['message' => 'Die Registrierung ist abgeschaltet.'], 403);
+            return response()->json(['message' => __('rackview.auth.registration_disabled')], 403);
         }
 
         // Klein geschrieben speichern - PostgreSQL vergleicht sonst
@@ -205,16 +205,16 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:10', 'max:255', 'confirmed'],
         ], [
-            'name.required' => 'Bitte einen Namen angeben.',
-            'name.max' => 'Der Name darf höchstens 255 Zeichen lang sein.',
-            'email.required' => 'Bitte eine E-Mail-Adresse angeben.',
-            'email.email' => 'Das ist keine gültige E-Mail-Adresse.',
-            'email.max' => 'Die E-Mail-Adresse darf höchstens 255 Zeichen lang sein.',
-            'email.unique' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto.',
-            'password.required' => 'Bitte ein Passwort angeben.',
-            'password.min' => 'Das Passwort muss mindestens 10 Zeichen lang sein.',
-            'password.max' => 'Das Passwort darf höchstens 255 Zeichen lang sein.',
-            'password.confirmed' => 'Die beiden Passwörter stimmen nicht überein.',
+            'name.required' => __('rackview.common.name_required'),
+            'name.max' => __('rackview.common.name_max'),
+            'email.required' => __('rackview.common.email_required'),
+            'email.email' => __('rackview.common.email_invalid'),
+            'email.max' => __('rackview.common.email_max'),
+            'email.unique' => __('rackview.common.email_taken'),
+            'password.required' => __('rackview.common.password_required'),
+            'password.min' => __('rackview.common.password_min'),
+            'password.max' => __('rackview.common.password_max'),
+            'password.confirmed' => __('rackview.common.password_mismatch'),
         ]);
 
         $user = Workspace::createAccount($daten['name'], $daten['email'], $daten['password']);
@@ -232,6 +232,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Abgemeldet.']);
+        return response()->json(['message' => __('rackview.auth.logged_out')]);
     }
 }
