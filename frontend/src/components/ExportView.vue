@@ -36,7 +36,7 @@ function geraeteCsv() {
     const hoehe = Number(device.height_units) || 1
     return [rack?.name, rack ? rack.location : ortVon(device)?.name, start, start ? start + hoehe - 1 : '', hoehe, getMountSideLabel(device), device.name, getDeviceTypeLabel(device.device_type), getStatusLabel(device.status), device.manufacturer, device.model, device.serial_number, device.ip_address, device.mac_address, device.vlan, device.switch_port, device.uplink_port, device.network_ports, device.poe_ports, device.poe_type ? getPoeLabel(device.poe_type) : '', device.description, device.notes]
   })
-  herunterladen(csvDatei(kopf, zeilen), `rackview-geraete-${datum()}.csv`, 'text/csv;charset=utf-8')
+  herunterladen(csvDatei(kopf, zeilen), `rackview-devices-${datum()}.csv`, 'text/csv;charset=utf-8')
 }
 const STATUS = computed(() => Object.fromEntries(['active', 'planned', 'faulty', 'disconnected'].map((wert) => [wert, uebersetzen(`verbindungen.status.${wert}`)])))
 function verbindungenCsv() {
@@ -46,7 +46,7 @@ function verbindungenCsv() {
     const ziel = geraetVon(verbindung.target_device_id) || verbindung.target_device
     return [quelle?.name, verbindung.source_port?.name, ziel?.name, verbindung.target_port?.name, !verbindung.connection_type || verbindung.connection_type === 'direct' ? uebersetzen('verbindungen.direkt') : verbindung.connection_type, STATUS.value[verbindung.status || 'active'] || verbindung.status, verbindung.notes]
   })
-  herunterladen(csvDatei(kopf, zeilen), `rackview-verbindungen-${datum()}.csv`, 'text/csv;charset=utf-8')
+  herunterladen(csvDatei(kopf, zeilen), `rackview-connections-${datum()}.csv`, 'text/csv;charset=utf-8')
 }
 async function jsonSicherung() {
   jsonLaedt.value = true
@@ -55,7 +55,7 @@ async function jsonSicherung() {
     const antwort = await fetch('/api/export', { headers: { Accept: 'application/json' } })
     if (!antwort.ok) throw new Error(uebersetzen('export.http', { status: antwort.status }))
     const daten = await antwort.json()
-    herunterladen(JSON.stringify(daten, null, 2), `rackview-sicherung-${datum()}.json`, 'application/json')
+    herunterladen(JSON.stringify(daten, null, 2), `rackview-backup-${datum()}.json`, 'application/json')
   } catch (error) { jsonFehler.value = uebersetzen('export.sicherungFehler', { fehler: error.message }) }
   finally { jsonLaedt.value = false }
 }
