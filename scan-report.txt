@@ -1,0 +1,74 @@
+SCAN REPORT: 48 possible German strings in 13 files
+
+== backend/app/Console/Commands/CreateUser.php (14)
+34: RackView-Konto anlegen oder Passwort zuruecksetzen
+41: Das ist keine gültige E-Mail-Adresse.
+55: Ein Anzeigename wird benötigt.
+66: Konto {$email} angelegt. Die Anmeldung ist jetzt möglich.
+69: Das Konto ist Admin.
+84: Passwort ebenfalls neu setzen?
+88: Konto {$user->email} existiert – das Passwort wird neu gesetzt.
+107: Zwei-Faktor-Anmeldung abgeschaltet. Sie lässt sich in den Einstellungen neu einrichten.
+113: Passwort geändert, alle Sitzungen des Kontos beendet.
+117: Das Konto ist jetzt Admin.
+126: Neues Passwort (mindestens 10 Zeichen)
+127: Passwort wiederholen
+130: Die Passwörter stimmen nicht überein.
+137: Das Passwort muss mindestens 10 Zeichen lang sein.
+
+== frontend/src/components/SettingsView.vue (8)
+812: editor.konto ? t('leerLassen') : t('mindestensZehn')
+822: !editor.konto || !!editor.passwort
+827: editor.konto && editor.konto.two_factor
+880: konto in konten
+882: { editing: editor && editor.konto && editor.konto.id === konto.id }
+889: konto.id === user.id
+905: konto.id !== user.id
+943: loeschen.laedt || !loeschen.passwort
+
+== frontend/src/components/ExportView.vue (6)
+147: vorschau.standorte && vorschau.standorte.length
+147: (ort, nr) in vorschau.standorte
+149: ${vorschau.entfaellt.standorte} ${wort(vorschau.entfaellt.standorte, 'standort', 'standorte')},
+149: ${vorschau.entfaellt.geraete} ${wort(vorschau.entfaellt.geraete, 'geraet', 'geraete')}
+149: ${vorschau.entfaellt.verbindungen} ${wort(vorschau.entfaellt.verbindungen, 'verbindung', 'verbindungen')}
+150: (hinweis, nr) in vorschau.hinweise
+
+== frontend/src/components/VlanView.vue (5)
+91: uebersetzen(gruppe.geraete.length === 1 ? 'vlans.geraetEinzahl' : 'vlans.geraeteMehrzahl', { anzahl: gruppe.ge
+95: device in gruppe.geraete
+110: uebersetzen(gruppen.ohne.length === 1 ? 'vlans.geraetEinzahl' : 'vlans.geraeteMehrzahl', { anzahl: gruppen.ohn
+113: device in gruppen.ohne
+123: !gruppen.liste.length && !gruppen.ohne.length
+
+== frontend/src/components/LocationsView.vue (3)
+53: uebersetzen('standorte.bearbeiten', { name: eintrag.ort.name })
+59: uebersetzen('standorte.foto', { name: device.name })
+
+== frontend/index.html (2)
+31: RackView wird geladen…
+
+== frontend/src/components/ConnectionsView.vue (2)
+96: emit('edit', zeile.verbindung)
+97: emit('delete', zeile.verbindung)
+
+== frontend/src/components/DevicesView.vue (2)
+107: view-stat view-stat-warnung
+149: garantie(device).zustand !== 'keine'
+
+== backend/app/Http/Controllers/Api/ImportController.php (2)
+181: Standort
+958: ohne Namen
+
+== frontend/src/App.vue (1)
+2373: „${device.name}" nach „${zielRack.name}" verschoben (${heBereich(start, getDeviceHeight(device))}).
+
+== frontend/src/components/DeviceDetailsPanel.vue (1)
+159: geraet in waehlbareGeraete
+
+== backend/app/Services/TwoFactor.php (1)
+187: Ungültiger Base32-Schlüssel.
+
+== backend/config/rackview.php (1)
+43: Mit Authentik anmelden
+
