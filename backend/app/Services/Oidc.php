@@ -50,14 +50,14 @@ class Oidc
                 ->get($issuer.'/.well-known/openid-configuration');
 
             if (! $antwort->successful()) {
-                throw new RuntimeException("Der Anbieter antwortet nicht ({$antwort->status()}).");
+                throw new RuntimeException(__('oidc.provider_unreachable', ['status' => $antwort->status()]));
             }
 
             $daten = $antwort->json();
 
             foreach (['issuer', 'authorization_endpoint', 'token_endpoint', 'userinfo_endpoint'] as $pflicht) {
                 if (empty($daten[$pflicht])) {
-                    throw new RuntimeException("Der Anbieter nennt kein {$pflicht}.");
+                    throw new RuntimeException(__('oidc.missing_endpoint', ['field' => $pflicht]));
                 }
             }
 
@@ -120,13 +120,13 @@ class Oidc
             // Angabe - meist stimmt die Rueckkehradresse nicht.
             $grund = $antwort->json('error_description') ?? $antwort->json('error') ?? $antwort->status();
 
-            throw new RuntimeException("Der Anbieter hat den Code nicht angenommen ({$grund}).");
+            throw new RuntimeException(__('oidc.code_rejected', ['reason' => $grund]));
         }
 
         $token = $antwort->json();
 
         if (empty($token['access_token'])) {
-            throw new RuntimeException('Der Anbieter hat kein Zugriffstoken geschickt.');
+            throw new RuntimeException(__('oidc.no_access_token'));
         }
 
         return $token;
@@ -143,13 +143,13 @@ class Oidc
             ->get(self::konfiguration()['userinfo_endpoint']);
 
         if (! $antwort->successful()) {
-            throw new RuntimeException("Die Benutzerdaten waren nicht abrufbar ({$antwort->status()}).");
+            throw new RuntimeException(__('oidc.userinfo_failed', ['status' => $antwort->status()]));
         }
 
         $daten = $antwort->json();
 
         if (empty($daten['sub'])) {
-            throw new RuntimeException('Der Anbieter hat keine Kennung (sub) mitgeschickt.');
+            throw new RuntimeException(__('oidc.no_subject'));
         }
 
         return $daten;
