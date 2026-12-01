@@ -56,5 +56,8 @@
   "sessionExpiredSignIn": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
   "tooManyLoginAttempts": "Zu viele Anmeldeversuche. Bitte eine Minute warten.",
   "tooManyAttempts": "Zu viele Versuche. Bitte eine Minute warten.",
-  "tooManyNewAccounts": "Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen."
+  "tooManyNewAccounts": "Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen.",
+  "devicePhoto": "Foto des Geräts",
+  "faceplateFront": "Frontansicht",
+  "faceplateRear": "Rückansicht"
 }

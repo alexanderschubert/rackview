@@ -143,7 +143,7 @@ function absenden() {
       <template v-else>
         <h1>{{ uebersetzen('anmeldung.keinKonto') }}</h1>
         <p class="login-intro">{{ uebersetzen('anmeldung.registrierungAus') }}</p>
-        <code class="login-command">docker compose -f docker-compose.prod.yml exec backend php artisan rackview:user deine@adresse.de</code>
+        <code class="login-command">docker compose -f docker-compose.prod.yml exec backend php artisan rackview:user you@example.com</code>
         <p class="login-intro">{{ uebersetzen('anmeldung.neuLaden') }}</p>
       </template>
     </form>

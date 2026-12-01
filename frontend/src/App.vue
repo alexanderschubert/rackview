@@ -4424,7 +4424,7 @@ async function deletePort(port) {
                 <img
                   v-if="editingDevice ? editingDevice.image_url : pendingImagePreview"
                   :src="editingDevice ? editingDevice.image_url : pendingImagePreview"
-                  alt="Foto des Geräts"
+                  :alt="mld('devicePhoto')"
                 />
                 <span v-else class="device-photo-empty">{{ dlg('noPhoto') }}</span>
               </div>
