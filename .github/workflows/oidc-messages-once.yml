@@ -1,0 +1,78 @@
+name: OIDC messages (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/oidc-messages-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Guard
+        run: "! test -e backend/lang/en/oidc.php"
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          import os
+          NL = chr(10)
+          Q = chr(34)
+          def rd(p):
+              with open(p, encoding='utf-8') as f:
+                  return f.read()
+          def wr(p, t):
+              os.makedirs(os.path.dirname(p), exist_ok=True)
+              with open(p, 'w', encoding='utf-8', newline='') as f:
+                  f.write(t)
+          M = [
+              ('provider_unreachable', 'Der Anbieter antwortet nicht (:status).', 'The provider is not responding (:status).'),
+              ('missing_endpoint', 'Der Anbieter nennt kein :field.', 'The provider does not list a :field.'),
+              ('code_rejected', 'Der Anbieter hat den Code nicht angenommen (:reason).', 'The provider did not accept the code (:reason).'),
+              ('no_access_token', 'Der Anbieter hat kein Zugriffstoken geschickt.', 'The provider did not send an access token.'),
+              ('userinfo_failed', 'Die Benutzerdaten waren nicht abrufbar (:status).', 'The user data could not be retrieved (:status).'),
+              ('no_subject', 'Der Anbieter hat keine Kennung (sub) mitgeschickt.', 'The provider did not send an identifier (sub).'),
+          ]
+          R = [
+              (Q + 'Der Anbieter antwortet nicht ({$antwort->status()}).' + Q, "__('oidc.provider_unreachable', ['status' => $antwort->status()])"),
+              (Q + 'Der Anbieter nennt kein {$pflicht}.' + Q, "__('oidc.missing_endpoint', ['field' => $pflicht])"),
+              (Q + 'Der Anbieter hat den Code nicht angenommen ({$grund}).' + Q, "__('oidc.code_rejected', ['reason' => $grund])"),
+              ("'Der Anbieter hat kein Zugriffstoken geschickt.'", "__('oidc.no_access_token')"),
+              (Q + 'Die Benutzerdaten waren nicht abrufbar ({$antwort->status()}).' + Q, "__('oidc.userinfo_failed', ['status' => $antwort->status()])"),
+              ("'Der Anbieter hat keine Kennung (sub) mitgeschickt.'", "__('oidc.no_subject')"),
+          ]
+          p = 'backend/app/Services/Oidc.php'
+          t = rd(p)
+          for old, new in R:
+              assert t.count(old) == 1, (old[:50], t.count(old))
+              t = t.replace(old, new)
+          def lang(i):
+              rows = ['<?php', '', 'return [']
+              for m in M:
+                  rows.append('    ' + "'" + m[0] + "' => '" + m[i] + "',")
+              rows += ['];', '']
+              return NL.join(rows)
+          wr(p, t)
+          wr('backend/lang/de/oidc.php', lang(1))
+          wr('backend/lang/en/oidc.php', lang(2))
+          print('patched 3 files')
+          PY
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Lint PHP
+        run: |
+          php -l backend/app/Services/Oidc.php
+          php -l backend/lang/en/oidc.php
+          php -l backend/lang/de/oidc.php
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend
+          git commit -m "Translate OIDC provider error messages (en/de)"
+          git push origin HEAD:eng-trans
