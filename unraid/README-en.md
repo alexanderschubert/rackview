@@ -7,18 +7,19 @@ PostgreSQL database. You install and update it through Unraid's Docker page.
 
 | File | Purpose |
 | --- | --- |
-| `../templates/rackview.xml` | Template for Unraid – the app catalog uses the same file |
+| `../templates/rackview-en.xml` | Template for Unraid with English field names and descriptions – the one this guide assumes |
+| `../templates/rackview.xml` | The same template with German field names – the app catalog uses this file |
 | `rackview-icon.png` | Icon for the Docker overview |
 | `../docker/app/Dockerfile` | Build instructions for the image |
 
 The finished image is at `ghcr.io/alexanderschubert/rackview` – there is nothing to
 build yourself.
 
-> **Note on the template:** the field names in the Unraid template (for example
-> *Weboberfläche*, *Datenpfad*, *Zeitzone*, *Selbstregistrierung*) are still in
-> German. This guide gives the English meaning in brackets. The same goes for a few
-> log lines of the container, such as `RackView ist bereit` – they are quoted exactly
-> as the container prints them.
+> **Note:** a few log lines of the container are still in German, such as
+> `RackView ist bereit`. This guide quotes them exactly as the container prints them
+> and adds the English meaning in brackets. If you use the German template instead,
+> its field names are *Weboberfläche* (web interface port), *Datenpfad* (data path),
+> *Zeitzone* (time zone) and *Selbstregistrierung* (self-registration).
 
 ---
 
@@ -62,7 +63,7 @@ right),
 
 ```bash
 wget -O /boot/config/plugins/dockerMan/templates-user/my-RackView.xml \
-  https://raw.githubusercontent.com/alexanderschubert/rackview/main/templates/rackview.xml
+  https://raw.githubusercontent.com/alexanderschubert/rackview/main/templates/rackview-en.xml
 ```
 
 then choose **Docker** → **Add Container**, and at the top under *Select a template*
@@ -76,10 +77,10 @@ In the edit window:
 
 | Field | Value |
 | --- | --- |
-| Weboberfläche (web interface port) | `8080` – or another free port |
-| Datenpfad (data path) | `/mnt/user/appdata/rackview-app` |
-| Zeitzone (time zone) | `Europe/Berlin` |
-| Selbstregistrierung (self-registration) | `true` for the first account |
+| Web interface port | `8080` – or another free port |
+| Data path | `/mnt/user/appdata/rackview-app` |
+| Time zone | `Europe/Berlin` |
+| Self-registration | `true` for the first account |
 
 Then **Apply**.
 
@@ -232,9 +233,9 @@ becomes noticeably slow. The `appdata` share should be set to *Cache: prefer* or
 ## 7. Signing in through Authentik (OIDC)
 
 Optional. Once it is set up, the sign-in page shows a button below the fields. Its
-default label is "Mit Authentik anmelden" ("Sign in with Authentik"; you can change it
-with `OIDC_LABEL`). Password sign-in stays available next to it – if the provider goes
-down, you can still get in.
+label comes from `OIDC_LABEL`: the English template sets "Sign in with Authentik", the
+German template "Mit Authentik anmelden". Password sign-in stays available next to it –
+if the provider goes down, you can still get in.
 
 **In Authentik:** *Applications → Providers → Create → OAuth2/OpenID Provider*, client
 type **Confidential**. As the redirect URI, enter exactly the address under which
@@ -327,4 +328,4 @@ on top. Before the first build, take a look at `docker system df`; clean up with
 | `OIDC_ISSUER` | – | Address of the provider, ends in `/application/o/<slug>/` |
 | `OIDC_CLIENT_ID` | – | Client ID of the application at the provider |
 | `OIDC_CLIENT_SECRET` | – | Client secret of the application |
-| `OIDC_LABEL` | `Mit Authentik anmelden` | Label of the button |
+| `OIDC_LABEL` | `Sign in with Authentik` (English template), `Mit Authentik anmelden` (German template) | Label of the button |
