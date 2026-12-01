@@ -1,0 +1,33 @@
+name: Export filenames (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/export-names-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Rename download files
+        run: |
+          python3 - <<'PY'
+          p = 'frontend/src/components/ExportView.vue'
+          t = open(p, encoding='utf-8').read()
+          for old, new in [('rackview-sicherung-${datum()}.json', 'rackview-backup-${datum()}.json'), ('rackview-geraete-${datum()}.csv', 'rackview-devices-${datum()}.csv'), ('rackview-verbindungen-${datum()}.csv', 'rackview-connections-${datum()}.csv')]:
+              assert t.count(old) == 1, old
+              t = t.replace(old, new)
+          open(p, 'w', encoding='utf-8', newline='').write(t)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend
+          git commit -m "Use English file names for exported backup and CSV files"
+          git push origin HEAD:eng-trans
