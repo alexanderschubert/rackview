@@ -1,0 +1,58 @@
+name: Patch (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/patch-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Patch
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          def sub(path, old, new):
+              s = open(path, encoding='utf-8').read()
+              if s.count(old) != 1:
+                  sys.exit('NOT FOUND (%d): %s :: %s' % (s.count(old), path, old[:60]))
+              open(path, 'w', encoding='utf-8').write(s.replace(old, new))
+
+          sub('frontend/src/App.vue',
+              r'showSuccess(`„${device.name}\" nach „${zielRack.name}\" verschoben (${heBereich(start, getDeviceHeight(device))}).`)',
+              "showSuccess(mld('deviceMovedToRack', { name: device.name, rack: zielRack.name, units: heBereich(start, getDeviceHeight(device)) }))")
+          sub('frontend/src/i18n/locales/en/meldungen.json',
+              '  "faceplateRear": "Rear view"\n}',
+              '  "faceplateRear": "Rear view",\n  "deviceMovedToRack": "Device \u201c{name}\u201d moved to \u201c{rack}\u201d ({units})."\n}')
+          sub('frontend/src/i18n/locales/de/meldungen.json',
+              '  "faceplateRear": "R\u00fcckansicht"\n}',
+              '  "faceplateRear": "R\u00fcckansicht",\n  "deviceMovedToRack": "Ger\u00e4t \u201e{name}\\" nach \u201e{rack}\\" verschoben ({units})."\n}')
+          for p in ('en', 'de'):
+              json.load(open('frontend/src/i18n/locales/%s/meldungen.json' % p, encoding='utf-8'))
+          ic = 'backend/app/Http/Controllers/Api/ImportController.php'
+          sub(ic, "'message' => 'Import abgeschlossen.',", "'message' => __('extra.import.finished'),")
+          sub(ic, ": 'ohne Namen';", ": __('extra.import.unnamed');")
+          sub('backend/app/Services/TwoFactor.php', "'Ung\u00fcltiger Base32-Schl\u00fcssel.'", "'Invalid Base32 key.'")
+          php = ['backend/app/Http/Controllers/Api/ImportController.php', 'backend/app/Services/TwoFactor.php', 'backend/app/Console/Commands/CreateUser.php', 'backend/lang/en/extra.php', 'backend/lang/de/extra.php']
+          for f in php:
+              r = subprocess.run(['php', '-l', f], capture_output=True, text=True)
+              print(r.stdout.strip(), r.stderr.strip())
+              if r.returncode != 0:
+                  sys.exit('PHP lint failed: ' + f)
+          print('patched')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --ignore-unmatch context-report.txt
+          git add frontend/src/App.vue frontend/src/i18n/locales backend/app/Http/Controllers/Api/ImportController.php backend/app/Services/TwoFactor.php
+          git commit -m "Translate remaining German messages (move toast, import, 2FA); remove context report"
+          git push origin HEAD:eng-trans
