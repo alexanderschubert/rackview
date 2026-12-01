@@ -1,0 +1,227 @@
+frontend/index.html:37: [str] RackView wird geladen…
+frontend/src/App.vue:2630: [str] dashboard.laden
+frontend/src/App.vue:2630: [text] {{ uebersetzen('dashboard.laden') }}
+frontend/src/App.vue:3223: [str] dashboard.bearbeiten
+frontend/src/App.vue:3264: [str] dashboard.verbindungen
+frontend/src/App.vue:3264: [text] {{ nurSteckplaetze ? uebersetzen('dashboard.stromversorgung') : uebersetzen('dashboard.verbindungen') }}
+frontend/src/App.vue:3374: [str] dashboard.anschluss
+frontend/src/App.vue:3374: [text] {{ uebersetzen('dashboard.anschluss') }}
+frontend/src/App.vue:3530: [str] dashboard.verbindung
+frontend/src/App.vue:3530: [str] dashboard.verbindungen
+frontend/src/App.vue:4427: [str] Foto des Geräts
+frontend/src/components/ConnectionsView.vue:12: [str] verbindungen.status.active
+frontend/src/components/ConnectionsView.vue:13: [str] verbindungen.status.planned
+frontend/src/components/ConnectionsView.vue:14: [str] verbindungen.status.faulty
+frontend/src/components/ConnectionsView.vue:15: [str] verbindungen.status.disconnected
+frontend/src/components/ConnectionsView.vue:27: [str] verbindungen.direkt
+frontend/src/components/ConnectionsView.vue:32: [str] verbindungen.port
+frontend/src/components/ConnectionsView.vue:33: [str] verbindungen.port
+frontend/src/components/ConnectionsView.vue:64: [str] verbindungen.gesamt
+frontend/src/components/ConnectionsView.vue:64: [text] {{ uebersetzen('verbindungen.gesamt') }}
+frontend/src/components/ConnectionsView.vue:65: [str] verbindungen.aktiv
+frontend/src/components/ConnectionsView.vue:65: [text] {{ uebersetzen('verbindungen.aktiv') }}
+frontend/src/components/ConnectionsView.vue:66: [str] verbindungen.defekt
+frontend/src/components/ConnectionsView.vue:66: [text] {{ uebersetzen('verbindungen.defekt') }}
+frontend/src/components/ConnectionsView.vue:67: [str] verbindungen.inaktiv
+frontend/src/components/ConnectionsView.vue:67: [text] {{ uebersetzen('verbindungen.inaktiv') }}
+frontend/src/components/ConnectionsView.vue:70: [str] uebersetzen('verbindungen.suche')
+frontend/src/components/ConnectionsView.vue:70: [str] uebersetzen('verbindungen.filter')
+frontend/src/components/ConnectionsView.vue:71: [str] uebersetzen('verbindungen.statusFilter')
+frontend/src/components/ConnectionsView.vue:72: [str] verbindungen.alleStatus
+frontend/src/components/ConnectionsView.vue:72: [text] {{ uebersetzen('verbindungen.alleStatus') }}
+frontend/src/components/ConnectionsView.vue:76: [str] verbindungen.hinzufuegen
+frontend/src/components/ConnectionsView.vue:76: [text] {{ uebersetzen('verbindungen.hinzufuegen') }}
+frontend/src/components/ConnectionsView.vue:81: [str] verbindungen.quelle
+frontend/src/components/ConnectionsView.vue:81: [str] uebersetzen('verbindungen.richtung')
+frontend/src/components/ConnectionsView.vue:81: [str] verbindungen.ziel
+frontend/src/components/ConnectionsView.vue:81: [str] verbindungen.typ
+frontend/src/components/ConnectionsView.vue:81: [str] verbindungen.statusTitel
+frontend/src/components/ConnectionsView.vue:81: [str] uebersetzen('verbindungen.aktionen')
+frontend/src/components/ConnectionsView.vue:81: [text] {{ uebersetzen('verbindungen.quelle') }}
+frontend/src/components/ConnectionsView.vue:81: [text] {{ uebersetzen('verbindungen.ziel') }}
+frontend/src/components/ConnectionsView.vue:81: [text] {{ uebersetzen('verbindungen.typ') }}
+frontend/src/components/ConnectionsView.vue:81: [text] {{ uebersetzen('verbindungen.statusTitel') }}
+frontend/src/components/ConnectionsView.vue:83: [str] zeile.verbindung.id
+frontend/src/components/ConnectionsView.vue:86: [str] verbindungen.geraet
+frontend/src/components/ConnectionsView.vue:86: [text] {{ uebersetzen('verbindungen.geraet', { kennung: zeile.verbindung.source_device_id }) }}
+frontend/src/components/ConnectionsView.vue:91: [str] verbindungen.geraet
+frontend/src/components/ConnectionsView.vue:91: [text] {{ uebersetzen('verbindungen.geraet', { kennung: zeile.verbindung.target_device_id }) }}
+frontend/src/components/ConnectionsView.vue:93: [text] {{ typLabel(zeile.verbindung.connection_type) }}
+frontend/src/components/ConnectionsView.vue:96: [str] emit('edit', zeile.verbindung)
+frontend/src/components/ConnectionsView.vue:96: [str] verbindungen.bearbeiten
+frontend/src/components/ConnectionsView.vue:96: [text] {{ uebersetzen('verbindungen.bearbeiten') }}
+frontend/src/components/ConnectionsView.vue:97: [str] emit('delete', zeile.verbindung)
+frontend/src/components/ConnectionsView.vue:97: [str] verbindungen.loeschen
+frontend/src/components/ConnectionsView.vue:97: [text] {{ uebersetzen('verbindungen.loeschen') }}
+frontend/src/components/ConnectionsView.vue:103: [str] verbindungen.keineTreffer
+frontend/src/components/ConnectionsView.vue:103: [text] {{ uebersetzen('verbindungen.keineTreffer') }}
+frontend/src/components/ConnectionsView.vue:104: [str] verbindungen.leer
+frontend/src/components/ConnectionsView.vue:104: [str] verbindungen.erste
+frontend/src/components/ConnectionsView.vue:104: [text] {{ uebersetzen('verbindungen.leer') }}
+frontend/src/components/ConnectionsView.vue:104: [text] {{ uebersetzen('verbindungen.erste') }}
+frontend/src/components/DeviceDetailsPanel.vue:85: [str] details.standort
+frontend/src/components/DeviceFaceplate.vue:700: [str] `${rueckseite ? 'Rückansicht' : 'Frontansicht'} ${device.name}`
+frontend/src/components/DevicesView.vue:123: [str] uebersetzen('inventar.standorte')
+frontend/src/components/DevicesView.vue:134: [str] sortiereNach('standort')
+frontend/src/components/DevicesView.vue:134: [str] inventar.standort
+frontend/src/components/DevicesView.vue:134: [str] standort
+frontend/src/components/DevicesView.vue:134: [text] {{ uebersetzen('inventar.standort') }}
+frontend/src/components/DevicesView.vue:134: [text] {{ sortPfeil('standort') }}
+frontend/src/components/DevicesView.vue:148: [text] {{ standort(device) }}
+frontend/src/components/DevicesView.vue:149: [str] garantie(device).zustand !== 'keine'
+frontend/src/components/ExportView.vue:31: [str] details.standort
+frontend/src/components/ExportView.vue:41: [str] verbindungen.status.${wert}
+frontend/src/components/ExportView.vue:47: [str] verbindungen.direkt
+frontend/src/components/ExportView.vue:49: [str] rackview-verbindungen-${datum()}.csv
+frontend/src/components/ExportView.vue:129: [str] verbindungen.gesamt
+frontend/src/components/ExportView.vue:129: [str] verbindung
+frontend/src/components/ExportView.vue:129: [str] verbindungen
+frontend/src/components/ExportView.vue:129: [text] {{ uebersetzen('verbindungen.gesamt') }}
+frontend/src/components/ExportView.vue:129: [text] {{ connections.length }} {{ wort(connections.length, 'verbindung', 'verbindungen') }} · CSV
+frontend/src/components/ExportView.vue:130: [str] standort
+frontend/src/components/ExportView.vue:130: [str] standorte
+frontend/src/components/ExportView.vue:130: [text] · {{ locations.length }} {{ wort(locations.length, 'standort', 'standorte') }}
+frontend/src/components/ExportView.vue:140: [str] vorschau.neu.standorte
+frontend/src/components/ExportView.vue:140: [str] standort
+frontend/src/components/ExportView.vue:140: [str] standorte
+frontend/src/components/ExportView.vue:140: [text] {{ vorschau.neu.standorte }}
+frontend/src/components/ExportView.vue:140: [text] {{ wort(vorschau.neu.standorte, 'standort', 'standorte') }}
+frontend/src/components/ExportView.vue:143: [str] steckplatz
+frontend/src/components/ExportView.vue:143: [text] {{ wort(vorschau.neu.steckplaetze, 'steckplatz', 'steckplaetze') }}
+frontend/src/components/ExportView.vue:144: [str] verbindung
+frontend/src/components/ExportView.vue:144: [str] verbindungen
+frontend/src/components/ExportView.vue:144: [text] {{ vorschau.neu.verbindungen }}
+frontend/src/components/ExportView.vue:144: [text] {{ wort(vorschau.neu.verbindungen, 'verbindung', 'verbindungen') }}
+frontend/src/components/ExportView.vue:146: [str] steckplatz
+frontend/src/components/ExportView.vue:146: [text] · {{ rack.steckplaetze }} {{ wort(rack.steckplaetze, 'steckplatz', 'steckplaetze') }}
+frontend/src/components/ExportView.vue:147: [str] vorschau.standorte && vorschau.standorte.length
+frontend/src/components/ExportView.vue:147: [str] (ort, nr) in vorschau.standorte
+frontend/src/components/ExportView.vue:147: [str] details.standort
+frontend/src/components/ExportView.vue:147: [str] steckplatz
+frontend/src/components/ExportView.vue:147: [text] {{ ort.description || uebersetzen('details.standort') }}
+frontend/src/components/ExportView.vue:147: [text] · {{ ort.steckplaetze }} {{ wort(ort.steckplaetze, 'steckplatz', 'steckplaetze') }}
+frontend/src/components/ExportView.vue:149: [str] ${vorschau.entfaellt.standorte} ${wort(vorschau.entfaellt.standorte, 'standort', 'standorte')},
+frontend/src/components/ExportView.vue:149: [str] ${vorschau.entfaellt.verbindungen} ${wort(vorschau.entfaellt.verbindungen, 'verbindung', 'verbindungen')}
+frontend/src/components/ExportView.vue:149: [text] {{ uebersetzen('export.entfaellt', { racks: `${vorschau.entfaellt.racks} ${wort(vorschau.entfaellt.racks, 'rack', 'racks')}`, standorte: vorschau.entfaellt.stan
+frontend/src/components/ExportView.vue:151: [str] export.abbrechen
+frontend/src/components/ExportView.vue:151: [text] {{ uebersetzen('export.abbrechen') }}
+frontend/src/components/IpView.vue:96: [str] ip.standort
+frontend/src/components/IpView.vue:96: [text] {{ uebersetzen('ip.standort') }}
+frontend/src/components/LabelsView.vue:173: [str] uebersetzen('etiketten.standorte')
+frontend/src/components/LabelsView.vue:180: [str] fehler
+frontend/src/components/LabelsView.vue:180: [str] etiketten-fehler
+frontend/src/components/LabelsView.vue:180: [text] {{ uebersetzen(fehler) }}
+frontend/src/components/LocationsView.vue:36: [str] standorte.titel
+frontend/src/components/LocationsView.vue:36: [text] {{ uebersetzen('standorte.titel') }}
+frontend/src/components/LocationsView.vue:37: [str] standorte.geraeteDort
+frontend/src/components/LocationsView.vue:37: [text] {{ uebersetzen('standorte.geraeteDort') }}
+frontend/src/components/LocationsView.vue:40: [str] standorte.erklaerung
+frontend/src/components/LocationsView.vue:40: [text] {{ uebersetzen('standorte.erklaerung') }}
+frontend/src/components/LocationsView.vue:41: [str] standorte.hinzufuegen
+frontend/src/components/LocationsView.vue:41: [text] {{ uebersetzen('standorte.hinzufuegen') }}
+frontend/src/components/LocationsView.vue:49: [str] standorte.geraetEinzahl
+frontend/src/components/LocationsView.vue:49: [str] standorte.geraeteMehrzahl
+frontend/src/components/LocationsView.vue:49: [text] {{ uebersetzen(eintrag.devices.length === 1 ? 'standorte.geraetEinzahl' : 'standorte.geraeteMehrzahl', { anzahl: eintrag.devices.length }) }}
+frontend/src/components/LocationsView.vue:52: [str] standorte.geraetHinzufuegen
+frontend/src/components/LocationsView.vue:52: [text] {{ uebersetzen('standorte.geraetHinzufuegen') }}
+frontend/src/components/LocationsView.vue:53: [str] uebersetzen('standorte.bearbeiten', { name: eintrag.ort.name })
+frontend/src/components/LocationsView.vue:53: [str] uebersetzen('standorte.bearbeiten', { name: eintrag.ort.name })
+frontend/src/components/LocationsView.vue:59: [str] uebersetzen('standorte.foto', { name: device.name })
+frontend/src/components/LocationsView.vue:67: [str] standorte.ortLeer
+frontend/src/components/LocationsView.vue:67: [text] {{ uebersetzen('standorte.ortLeer') }}
+frontend/src/components/LocationsView.vue:70: [str] standorte.keineStandorte
+frontend/src/components/LocationsView.vue:70: [text] {{ uebersetzen('standorte.keineStandorte') }}
+frontend/src/components/LoginView.vue:122: [str] anmeldung.passwort
+frontend/src/components/LoginView.vue:122: [text] {{ uebersetzen('anmeldung.passwort') }}
+frontend/src/components/LoginView.vue:127: [str] login-oder
+frontend/src/components/LoginView.vue:127: [str] anmeldung.oder
+frontend/src/components/LoginView.vue:127: [text] {{ uebersetzen('anmeldung.oder') }}
+frontend/src/components/LoginView.vue:137: [str] anmeldung.passwort
+frontend/src/components/LoginView.vue:137: [text] {{ uebersetzen('anmeldung.passwort') }}
+frontend/src/components/LoginView.vue:146: [text] docker compose -f docker-compose.prod.yml exec backend php artisan rackview:user deine@adresse.de
+frontend/src/components/SettingsView.vue:6: [str] einstellungen.
+frontend/src/components/SettingsView.vue:563: [str] profil.fehler
+frontend/src/components/SettingsView.vue:563: [text] {{ profil.fehler }}
+frontend/src/components/SettingsView.vue:577: [str] speichern
+frontend/src/components/SettingsView.vue:587: [str] passwort
+frontend/src/components/SettingsView.vue:587: [text] {{ user.via_oidc ? t('passwort') : t('passwortAendern') }}
+frontend/src/components/SettingsView.vue:602: [str] passwort.aktuell
+frontend/src/components/SettingsView.vue:607: [str] passwort.neu
+frontend/src/components/SettingsView.vue:612: [str] passwort.wiederholung
+frontend/src/components/SettingsView.vue:615: [str] passwort.fehler
+frontend/src/components/SettingsView.vue:615: [text] {{ passwort.fehler }}
+frontend/src/components/SettingsView.vue:616: [str] passwort.erfolg
+frontend/src/components/SettingsView.vue:616: [text] {{ passwort.erfolg }}
+frontend/src/components/SettingsView.vue:619: [str] passwort.laedt
+frontend/src/components/SettingsView.vue:690: [str] !zweiFaktor.geladen
+frontend/src/components/SettingsView.vue:740: [str] abbrechen
+frontend/src/components/SettingsView.vue:740: [text] {{ t('abbrechen') }}
+frontend/src/components/SettingsView.vue:772: [str] zweiFaktor.fehler
+frontend/src/components/SettingsView.vue:772: [text] {{ zweiFaktor.fehler }}
+frontend/src/components/SettingsView.vue:792: [text] {{ editor.konto ? t('kontoBearbeitenTitel', { name: editor.konto.name }) : t('neuesKonto') }}
+frontend/src/components/SettingsView.vue:806: [str] passwort
+frontend/src/components/SettingsView.vue:808: [str] editor.passwort
+frontend/src/components/SettingsView.vue:811: [str] !editor.konto
+frontend/src/components/SettingsView.vue:812: [str] editor.konto ? t('leerLassen') : t('mindestensZehn')
+frontend/src/components/SettingsView.vue:822: [str] !editor.konto || !!editor.passwort
+frontend/src/components/SettingsView.vue:827: [str] editor.konto && editor.konto.two_factor
+frontend/src/components/SettingsView.vue:844: [str] editor.konto
+frontend/src/components/SettingsView.vue:852: [str] editor.fehler
+frontend/src/components/SettingsView.vue:852: [text] {{ editor.fehler }}
+frontend/src/components/SettingsView.vue:856: [str] editor.konto
+frontend/src/components/SettingsView.vue:860: [str] kontoLoeschen(editor.konto)
+frontend/src/components/SettingsView.vue:865: [str] abbrechen
+frontend/src/components/SettingsView.vue:865: [text] {{ t('abbrechen') }}
+frontend/src/components/SettingsView.vue:868: [str] speichern
+frontend/src/components/SettingsView.vue:880: [str] konto in konten
+frontend/src/components/SettingsView.vue:881: [str] konto.id
+frontend/src/components/SettingsView.vue:882: [str] { editing: editor && editor.konto && editor.konto.id === konto.id }
+frontend/src/components/SettingsView.vue:884: [text] {{ initialen(konto.name) }}
+frontend/src/components/SettingsView.vue:889: [str] konto.id === user.id
+frontend/src/components/SettingsView.vue:890: [str] konto.is_admin
+frontend/src/components/SettingsView.vue:891: [str] konto.two_factor
+frontend/src/components/SettingsView.vue:893: [text] {{ konto.email }}
+frontend/src/components/SettingsView.vue:901: [text] {{ t('zuletztAktiv', { wann: zuletztAktiv(konto.last_active_at) }) }}
+frontend/src/components/SettingsView.vue:905: [str] konto.id !== user.id
+frontend/src/components/SettingsView.vue:909: [str] kontoBearbeiten(konto)
+frontend/src/components/SettingsView.vue:911: [str] bearbeiten
+frontend/src/components/SettingsView.vue:935: [str] loeschen.passwort
+frontend/src/components/SettingsView.vue:943: [str] loeschen.laedt || !loeschen.passwort
+frontend/src/components/SettingsView.vue:947: [str] loeschen.fehler
+frontend/src/components/SettingsView.vue:947: [text] {{ loeschen.fehler }}
+frontend/src/components/SettingsView.vue:977: [str] bestaetigung.passwort
+frontend/src/components/SettingsView.vue:984: [str] bestaetigung.fehler
+frontend/src/components/SettingsView.vue:984: [text] {{ bestaetigung.fehler }}
+frontend/src/components/SettingsView.vue:987: [str] abbrechen
+frontend/src/components/SettingsView.vue:987: [text] {{ t('abbrechen') }}
+frontend/src/components/VlanView.vue:110: [str] uebersetzen(gruppen.ohne.length === 1 ? 'vlans.geraetEinzahl' : 'vlans.geraeteMehrzahl', { anzahl: gruppen.ohne.length })
+frontend/src/i18n/locales/en.json:17: [str] passwort
+frontend/src/i18n/locales/en.json:20: [str] oder
+frontend/src/i18n/locales/en/dashboard.json:42: [str] laden
+frontend/src/i18n/locales/en/dashboard.json:72: [str] bearbeiten
+frontend/src/i18n/locales/en/dashboard.json:81: [str] anschluss
+frontend/src/i18n/locales/en/dashboard.json:115: [str] verbindungen
+frontend/src/i18n/locales/en/dashboard.json:124: [str] verbindung
+frontend/src/i18n/locales/en/details.json:4: [str] standort
+frontend/src/i18n/locales/en/einstellungen.json:39: [str] passwort
+frontend/src/i18n/locales/en/einstellungen.json:41: [str] speichern
+frontend/src/i18n/locales/en/einstellungen.json:84: [str] abbrechen
+frontend/src/i18n/locales/en/einstellungen.json:100: [str] bearbeiten
+frontend/src/i18n/locales/en/etiketten.json:5: [str] standorte
+frontend/src/i18n/locales/en/export.json:4: [str] This removes {racks}, {standorte}{geraete} and {verbindungen}, including uploaded device images.
+frontend/src/i18n/locales/en/export.json:4: [str] abbrechen
+frontend/src/i18n/locales/en/export.json:6: [str] Could not create the backup: {fehler}
+frontend/src/i18n/locales/en/export.json:6: [str] Could not read the file: {fehler}
+frontend/src/i18n/locales/en/export.json:7: [str] standort
+frontend/src/i18n/locales/en/export.json:7: [str] standorte
+frontend/src/i18n/locales/en/export.json:7: [str] steckplatz
+frontend/src/i18n/locales/en/export.json:7: [str] verbindung
+frontend/src/i18n/locales/en/export.json:7: [str] verbindungen
+frontend/src/i18n/locales/en/inventar.json:3: [str] standorte
+frontend/src/i18n/locales/en/inventar.json:4: [str] standort
+frontend/src/i18n/locales/en/ip.json:5: [str] standort
+frontend/src/i18n/locales/en/meldungen.json:48: [str] Device created, but the photo was not saved: {fehler}
+frontend/src/i18n/locales/en/standorte.json:9: [str] bearbeiten
+frontend/src/i18n/locales/en/verbindungen.json:7: [str] bearbeiten
+frontend/src/lib/deviceMeta.js:124: [str] keine
+frontend/src/lib/deviceMeta.js:127: [str] keine
