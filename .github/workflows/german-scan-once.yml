@@ -1,0 +1,104 @@
+name: German scan (read-only, one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/german-scan-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Scan
+        run: |
+          python3 - <<'PY'
+          import re, os, sys
+          ROOTS = ['frontend/index.html', 'frontend/src', 'backend/app', 'backend/routes', 'backend/config', 'backend/resources']
+          SKIP = ('frontend/src/i18n/locales', 'backend/vendor', 'backend/lang', 'node_modules')
+          EXT = ('.vue', '.js', '.php', '.html')
+          STOP = set('der das und oder nicht kein keine keinen ist sind wird werden wurde wurden mit von zum zur bei nach eine einen einem einer noch schon bitte alle wieder dann wenn auch nur sich hier kann muss auf aus ein fuer zu beim vom dem den des diese dieser diesen dieses keinen mehr sehr aber wegen ohne gegen unter ueber'.split())
+          UI = set('speichern abbrechen loeschen bearbeiten hinzufuegen suchen laden schliessen oeffnen zurueck weiter fertig fehler hinweis warnung geraet geraete konto passwort anmelden abmelden einstellungen verbindung verbindungen standort standorte sicherung wiederherstellen exportieren importieren drucken auswaehlen '.split())
+          UML = re.compile('[\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df]')
+          STR = re.compile(r"""'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`""")
+          TEXT = re.compile(r'>([^<>{}\n]*[A-Za-z\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df][^<>{}\n]*)<')
+
+          def blank(m):
+              return '\n' * m.group(0).count('\n')
+
+          def clean(src, path):
+              src = re.sub(r'/\*.*?\*/', blank, src, flags=re.S)
+              src = re.sub(r'<!--.*?-->', blank, src, flags=re.S)
+              if path.endswith('.vue') or path.endswith('.html'):
+                  src = re.sub(r'<style.*?</style>', blank, src, flags=re.S)
+              out = []
+              for line in src.split('\n'):
+                  line = re.sub(r'(?<![:"\'\w/])//.*$', '', line)
+                  if path.endswith('.php'):
+                      line = re.sub(r'^\s*#.*$', '', line)
+                  out.append(line)
+              return out
+
+          def german(s):
+              t = s.strip()
+              if len(t) < 3:
+                  return False
+              if UML.search(t):
+                  return True
+              words = re.findall(r'[A-Za-z]+', t.lower())
+              if ' ' in t:
+                  return any(w in STOP or w in UI for w in words)
+              return t[0].isupper() and t.lower() in UI
+
+          hits = {}
+          for root in ROOTS:
+              paths = []
+              if os.path.isfile(root):
+                  paths = [root]
+              else:
+                  for d, _, fs in os.walk(root):
+                      if any(d.replace(os.sep, '/').startswith(s) or s in d for s in SKIP):
+                          continue
+                      paths += [os.path.join(d, f) for f in fs if f.endswith(EXT)]
+              for p in sorted(paths):
+                  p = p.replace(os.sep, '/')
+                  if any(s in p for s in SKIP):
+                      continue
+                  try:
+                      lines = clean(open(p, encoding='utf-8').read(), p)
+                  except Exception:
+                      continue
+                  for no, line in enumerate(lines, 1):
+                      found = []
+                      for m in STR.finditer(line):
+                          found.append(m.group(1) or m.group(2) or m.group(3) or '')
+                      if p.endswith(('.vue', '.html')):
+                          found += [m.group(1) for m in TEXT.finditer(line)]
+                      for s in found:
+                          if german(s):
+                              hits.setdefault(p, []).append((no, s.strip()[:110]))
+          total = sum(len(v) for v in hits.values())
+          rep = ['SCAN REPORT: %d possible German strings in %d files' % (total, len(hits)), '']
+          for p, items in sorted(hits.items(), key=lambda kv: -len(kv[1])):
+              rep.append('== %s (%d)' % (p, len(items)))
+              seen = set()
+              for no, s in items:
+                  if s in seen:
+                      continue
+                  seen.add(s)
+                  rep.append('%d: %s' % (no, s))
+              rep.append('')
+          open('scan-report.txt', 'w', encoding='utf-8').write('\n'.join(rep[:900]) + '\n')
+          print('done', total)
+          PY
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scan-report.txt
+          git commit -m "Add German scan report (temporary)"
+          git push origin HEAD:eng-trans
