@@ -5,5 +5,6 @@
   "pdf": "Rack als PDF", "pdfText": "Öffnet die Racks-Seite mit dem gewählten Rack und den Druckdialog. Dort „Als PDF sichern“ wählen.", "ohneStandort": "Ohne Standort", "keineRacks": "Noch keine Racks angelegt.", "backupHinweis": "Unabhängig davon sichert der Backup-Container jede Nacht die Datenbank und die Gerätebilder.",
   "http": "HTTP-Fehler {status}", "sicherungFehler": "Die Sicherung konnte nicht erstellt werden: {fehler}", "falschesFormat": "Das ist keine RackView-Sicherung.", "dateiFehler": "Die Datei konnte nicht gelesen werden: {fehler}",
   "rack": "Rack", "racks": "Racks", "standort": "Standort", "standorte": "Standorte", "geraet": "Gerät", "geraete": "Geräte", "port": "Port", "ports": "Ports", "steckplatz": "Steckplatz", "steckplaetze": "Steckplätze", "verbindung": "Verbindung", "verbindungen": "Verbindungen",
-  "heVon": "HE von", "heBis": "HE bis", "hoehe": "Höhe (HE)", "name": "Name", "poePorts": "PoE-Ports", "poeStandard": "PoE-Standard", "quellgeraet": "Quellgerät", "quellport": "Quellport", "zielgeraet": "Zielgerät", "zielport": "Zielport", "verbindungstyp": "Verbindungstyp"
+  "heVon": "HE von", "heBis": "HE bis", "hoehe": "Höhe (HE)", "name": "Name", "poePorts": "PoE-Ports", "poeStandard": "PoE-Standard", "quellgeraet": "Quellgerät", "quellport": "Quellport", "zielgeraet": "Zielgerät", "zielport": "Zielport", "verbindungstyp": "Verbindungstyp",
+  "dateiSicherung": "rackview-sicherung", "dateiGeraete": "rackview-geraete", "dateiVerbindungen": "rackview-verbindungen"
 }
