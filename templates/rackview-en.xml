@@ -23,7 +23,7 @@
   </Overview>
   <Category>Network:Management Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:80]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/jbrockmancas/rackview/eng-trans/templates/rackview-en.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/alexanderschubert/rackview/main/templates/rackview-en.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/alexanderschubert/rackview/main/unraid/rackview-icon.png</Icon>
   <License>MIT</License>
   <ExtraSearchTerms>rack server patchpanel patch panel netzwerk network documentation dcim ipam netbox switch ports vlan pdu homelab</ExtraSearchTerms>
