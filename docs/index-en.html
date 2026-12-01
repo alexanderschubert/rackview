@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="RackView documents server racks: devices in rack units, ports and connections, power and QR labels. Self-hosted in a single container.">
+<link rel="icon" href="bilder/logo.png">
+<title>RackView</title>
+</head>
+<body>
+
+<style>
+  :root {
+    --grund: #ffffff;
+    --grund-2: #f5f5f7;
+    --karte: #ffffff;
+    --platte: #f5f5f7;
+    --linie: #d2d2d7;
+    --ink: #1d1d1f;
+    --ink-2: #6e6e73;
+    --blau: #0071e3;
+    --blau-schrift: #0066cc;
+    --schatten: 0 4px 24px rgba(0, 0, 0, 0.07);
+    --schleier: rgba(255, 255, 255, 0.72);
+
+    --serie: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --technik: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --grund: #000000;
+      --grund-2: #101012;
+      --karte: #1d1d1f;
+      --platte: #161618;
+      --linie: #38383c;
+      --ink: #f5f5f7;
+      --ink-2: #a1a1a6;
+      --blau: #0a84ff;
+      --blau-schrift: #2997ff;
+      --schatten: 0 4px 30px rgba(0, 0, 0, 0.6);
+      --schleier: rgba(0, 0, 0, 0.72);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --grund: #000000;
+    --grund-2: #101012;
+    --karte: #1d1d1f;
+    --platte: #161618;
+    --linie: #38383c;
+    --ink: #f5f5f7;
+    --ink-2: #a1a1a6;
+    --blau: #0a84ff;
+    --blau-schrift: #2997ff;
+    --schatten: 0 4px 30px rgba(0, 0, 0, 0.6);
+    --schleier: rgba(0, 0, 0, 0.72);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--grund);
+    color: var(--ink);
+    font-family: var(--serie);
+    font-size: 17px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* height: auto is required: the images carry width/height for calm
+     loading, otherwise they would keep their full height when scaled down. */
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--blau-schrift); }
+
+  .bahn { max-width: 1040px; margin: 0 auto; padding-inline: 22px; }
+
+  h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; letter-spacing: -0.022em; }
+  h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.06; }
+  h2 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.1; }
+  h3 { font-size: 21px; line-height: 1.25; letter-spacing: -0.015em; }
+  p { margin: 0; }
+
+  .leise { color: var(--ink-2); }
+  .gross { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.42; }
+
+  /* --- Navigation ------------------------------------------- */
+
+  nav {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--schleier);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--linie);
+  }
+
+  nav .bahn { display: flex; align-items: center; gap: 26px; height: 52px; }
+  nav img { width: 24px; height: 24px; border-radius: 6px; }
+  nav b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  nav .verweise { display: flex; gap: 24px; margin-left: auto; }
+  nav a { font-size: 13.5px; color: var(--ink-2); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+
+  @media (max-width: 560px) { nav .verweise { gap: 16px; } nav a:nth-child(1), nav a:nth-child(3) { display: none; } }
+
+  /* --- Hero ------------------------------------------------- */
+
+  .buehne { text-align: center; padding-block: clamp(56px, 9vw, 96px) 0; }
+  .buehne .gross { max-width: 30em; margin: 20px auto 0; }
+
+  .knoepfe { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+
+  .knopf {
+    display: inline-block;
+    padding: 11px 23px;
+    border: 1px solid var(--blau);
+    border-radius: 980px;
+    background: var(--blau);
+    color: #ffffff;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .knopf.klar { background: transparent; color: var(--blau-schrift); }
+  .knopf:focus-visible { outline: 3px solid var(--blau-schrift); outline-offset: 3px; }
+
+  /* --- Images on a panel ------------------------------------ */
+
+  .platte {
+    margin-top: clamp(36px, 5vw, 56px);
+    padding: clamp(14px, 2.4vw, 26px);
+    border-radius: clamp(18px, 2.6vw, 28px);
+    background: var(--platte);
+  }
+
+  .platte img { border-radius: clamp(10px, 1.6vw, 16px); box-shadow: var(--schatten); }
+  .platte figcaption { margin-top: 14px; color: var(--ink-2); font-size: 13px; text-align: center; }
+
+  figure { margin: 0; }
+
+  /* --- Sections --------------------------------------------- */
+
+  section { padding-block: clamp(60px, 9vw, 104px); }
+  section.gefaerbt { background: var(--grund-2); }
+  section.dunkel { background: #000000; color: #f5f5f7; }
+  section.dunkel .leise { color: #a1a1a6; }
+
+  .kopfzeile { max-width: 34em; }
+  .kopfzeile.mitte { margin-inline: auto; text-align: center; }
+  .kopfzeile p { margin-top: 16px; }
+
+  .marke {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--blau-schrift);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  section.dunkel .marke { color: #2997ff; }
+
+  /* --- Two columns ------------------------------------------ */
+
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: clamp(24px, 4vw, 44px); align-items: center; }
+  .duo + .duo { margin-top: clamp(48px, 7vw, 80px); }
+  .duo .text p { margin-top: 14px; }
+
+  @media (max-width: 720px) { .duo .bild { order: 2; } }
+
+  /* --- Tiles ------------------------------------------------ */
+
+  .kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 18px; margin-top: 44px; }
+
+  .kachel {
+    padding: 26px 24px;
+    border-radius: 18px;
+    background: var(--karte);
+    box-shadow: var(--schatten);
+  }
+
+  .kachel h3 { margin-bottom: 8px; }
+  .kachel p { color: var(--ink-2); font-size: 15px; line-height: 1.47; }
+
+  /* --- Installation ----------------------------------------- */
+
+  .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 44px; align-items: start; }
+
+  .weg { padding: 30px 28px; border-radius: 20px; background: var(--karte); box-shadow: var(--schatten); }
+  .weg h3 { font-size: 24px; }
+  .weg > p { margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+
+  ol { margin: 22px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+  ol li { font-size: 15.5px; }
+  ol li::marker { color: var(--blau-schrift); font-weight: 600; }
+
+  pre {
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: var(--platte);
+    font-family: var(--technik);
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  code { font-family: var(--technik); font-size: 0.9em; letter-spacing: 0; }
+  p code, li code, td code { padding: 2px 6px; border-radius: 6px; background: var(--platte); }
+
+  .merke { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--platte); font-size: 14.5px; }
+
+  /* --- Table ------------------------------------------------ */
+
+  .rahmen { margin-top: 40px; overflow-x: auto; border-radius: 18px; background: var(--karte); box-shadow: var(--schatten); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 14px 20px; text-align: left; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+  td.wert { font-family: var(--technik); font-size: 13px; white-space: nowrap; }
+
+  /* --- Facts and footer ------------------------------------- */
+
+  .fakten { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; margin-top: 44px; text-align: center; }
+  .fakt b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+  .fakt span { color: var(--ink-2); font-size: 14.5px; }
+
+  footer { padding-block: 40px 56px; border-top: 1px solid var(--linie); }
+  footer p { color: var(--ink-2); font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<nav>
+  <div class="bahn">
+    <img src="bilder/logo.png" alt="">
+    <b>RackView</b>
+    <span class="verweise">
+      <a href="#funktionen">Features</a>
+      <a href="#installation">Installation</a>
+      <a href="#einstellungen">Settings</a>
+      <a href="https://github.com/alexanderschubert/rackview">GitHub</a>
+      <a href="index.html" lang="de">Deutsch</a>
+    </span>
+  </div>
+</nav>
+
+<div class="bahn buehne">
+  <h1>What sits where in the rack.</h1>
+  <p class="gross leise">
+    RackView keeps track of which device sits in which rack unit, which port is plugged
+    into which, and which power supply is in which outlet. On your own server, in a
+    single container.
+  </p>
+  <div class="knoepfe">
+    <a class="knopf" href="#installation">Install</a>
+    <a class="knopf klar" href="#funktionen">Take a look</a>
+  </div>
+
+  <figure class="platte">
+    <img src="bilder/app-hell.png" width="2560" height="1640" alt="The RackView dashboard: navigation on the left, in the middle the rack “Homelab” with twelve rack units and drawn device fronts, on the right the device list.">
+    <figcaption>Dashboard with rack view · sample data</figcaption>
+  </figure>
+</div>
+
+<section id="funktionen" class="gefaerbt">
+  <div class="bahn">
+    <div class="kopfzeile">
+      <span class="marke">The rack</span>
+      <h2>Every device in its rack unit.</h2>
+      <p class="gross leise">
+        Height, position and mounting side belong to the device. Two half-depth devices
+        share one unit – one at the front, one at the back. You move things with the
+        mouse; occupied units push back.
+      </p>
+    </div>
+
+    <div class="duo" style="margin-top: 44px">
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/rack.png" width="1928" height="1708" alt="Rack view with a switch between front and rear: patch panel, switch with SFP+ cages, server with drive bays and UPS, next to the list of devices.">
+      </figure>
+      <div class="text">
+        <h3>Front and back</h3>
+        <p class="leise">
+          A switch shows the rear – with what you actually see there: blanking panels,
+          connectors, the power strip at the very back.
+        </p>
+        <h3 style="margin-top: 28px">At a glance</h3>
+        <p class="leise">
+          How many units are occupied, what is free, which device is currently in
+          maintenance. One click on a device opens its details.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="bahn">
+    <div class="duo">
+      <div class="text">
+        <span class="marke">The devices</span>
+        <h2>With a photo instead of from memory.</h2>
+        <p class="gross leise" style="margin-top: 16px">
+          Manufacturer, model, serial number, status, IP and MAC – and a picture. In the
+          overview, the photo sits where there would otherwise just be an icon.
+        </p>
+      </div>
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/geraete.png" width="1928" height="1872" alt="Device overview as a table with type, location in the rack or room, IP address, ports, warranty and status.">
+      </figure>
+    </div>
+
+    <div class="duo">
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/netzplan.png" width="1928" height="1066" alt="Network map: devices as nodes, with the port connections between them, colored by speed.">
+      </figure>
+      <div class="text">
+        <span class="marke">The network</span>
+        <h2>From port to plan.</h2>
+        <p class="gross leise" style="margin-top: 16px">
+          Ports per device with PoE standard and usage, connections between two ports –
+          and the network map builds itself from that. Plus all IP addresses sorted by
+          network, with duplicate assignments flagged.
+        </p>
+      </div>
+    </div>
+
+    <div class="duo">
+      <div class="text">
+        <span class="marke">The connectors</span>
+        <h2>Every socket, as it looks.</h2>
+        <p class="gross leise" style="margin-top: 16px">
+          RJ45, SFP+, USB and power – drawn as on the device. Occupied ports light up
+          green, PoE carries an orange stripe. One click shows what is at the other end.
+        </p>
+      </div>
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/ports.png" width="1928" height="930" alt="Port overview of a switch with 24 RJ45 sockets and two SFP+ cages, next to the details for port 25: SFP+, 10G, connected to the server Proxmox.">
+      </figure>
+    </div>
+
+    <div class="duo">
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/steckplaetze.png" width="1928" height="874" alt="Outlets of a power strip drawn as Schuko sockets, next to the details for outlet 3: the server Proxmox is connected.">
+      </figure>
+      <div class="text">
+        <span class="marke">The power</span>
+        <h2>Which power supply in which socket.</h2>
+        <p class="gross leise" style="margin-top: 16px">
+          Create a power strip or UPS, set the number of outlets, enter one device per
+          outlet. Anything that is not in the rack goes in as free text. A device sits in
+          exactly one outlet – if it is already plugged in elsewhere, RackView asks.
+        </p>
+      </div>
+    </div>
+
+    <div class="duo">
+      <div class="text">
+        <span class="marke">On site</span>
+        <h2>A code on the device.</h2>
+        <p class="gross leise" style="margin-top: 16px">
+          QR labels for A4 sheets or the label printer, with a preview in real
+          millimetres. The code on the device opens its page straight on the phone – in
+          the server room, the fastest answer to “what is this thing, anyway”.
+        </p>
+      </div>
+      <figure class="platte bild" style="margin-top: 0">
+        <img src="bilder/etiketten.png" width="2152" height="1724" alt="Label page with format choice, device selection and a preview of the QR labels in millimetres.">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="dunkel">
+  <div class="bahn">
+    <div class="kopfzeile mitte">
+      <span class="marke">Dark, too</span>
+      <h2>For evenings in the basement.</h2>
+      <p class="gross leise">
+        Switch at the top right; if you like, the view follows the operating system.
+        Each browser remembers the choice on its own.
+      </p>
+    </div>
+    <figure class="platte" style="background: #161618">
+      <img src="bilder/app-dunkel.png" width="2560" height="1640" alt="The same view in dark: dark surfaces, light text, the rack stays dark grey.">
+    </figure>
+  </div>
+</section>
+
+<section class="gefaerbt">
+  <div class="bahn">
+    <div class="kopfzeile mitte">
+      <span class="marke">And more</span>
+      <h2>What else is inside.</h2>
+    </div>
+
+    <div class="kacheln">
+      <div class="kachel">
+        <h3>Separate workspaces</h3>
+        <p>Each account sees only its own racks. Self-registration can be turned off, and the first account becomes administrator.</p>
+      </div>
+      <div class="kachel">
+        <h3>Two factors</h3>
+        <p>Sign-in with a code from the authenticator app, plus recovery codes just in case.</p>
+      </div>
+      <div class="kachel">
+        <h3>Sign-in through Authentik</h3>
+        <p>If you run an OIDC provider, you can sign in through it. The password stays as a fallback.</p>
+      </div>
+      <div class="kachel">
+        <h3>Export and import</h3>
+        <p>Devices and connections as CSV, the whole inventory as JSON, racks as PDF. The import shows beforehand what would happen.</p>
+      </div>
+      <div class="kachel">
+        <h3>Nightly backup</h3>
+        <p>Every night the container puts a database dump in the data path and clears out old ones.</p>
+      </div>
+      <div class="kachel">
+        <h3>On the phone, too</h3>
+        <p>In the server room you rarely have a computer with you. There, the navigation sits behind a menu button.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="installation">
+  <div class="bahn">
+    <div class="kopfzeile mitte">
+      <span class="marke">Installation</span>
+      <h2>One container, one port, one data path.</h2>
+      <p class="gross leise">
+        Everything is in the image: interface, API and the PostgreSQL database.
+        Nothing else needs to be installed.
+      </p>
+    </div>
+
+    <div class="wege">
+      <div class="weg">
+        <h3>Unraid</h3>
+        <p>From the app catalog – after that everything runs through the Docker page.</p>
+        <ol>
+          <li>Open <b>Apps</b> and search for <b>RackView</b>.</li>
+          <li><b>Install</b> – the edit window opens.</li>
+          <li>Check the port and data path, then <b>Apply</b>. The first start takes longer – the database is being created.</li>
+        </ol>
+        <p style="margin-top: 20px; color: var(--ink-2); font-size: 15px">Without the app catalog: fetch the template (console, <code>&gt;_</code> at the top right), then <b>Docker → Add Container</b> → <i>User templates</i> → <b>RackView</b>.</p>
+        <pre>wget -O /boot/config/plugins/dockerMan/templates-user/my-RackView.xml \
+  https://raw.githubusercontent.com/alexanderschubert/rackview/main/templates/rackview-en.xml</pre>
+        <div class="merke">
+          The data path must not point to the folder with the source code. If
+          <code>appdata</code> is not on the cache, the database becomes noticeably slow.
+        </div>
+      </div>
+
+      <div class="weg">
+        <h3>Docker</h3>
+        <p>One command is enough. Everything persistent ends up in the data path.</p>
+        <pre>docker run -d --name rackview \
+  --restart unless-stopped \
+  -p 8080:80 \
+  -v /path/to/rackview:/config \
+  -e TZ=Europe/Berlin \
+  ghcr.io/alexanderschubert/rackview:latest</pre>
+        <p style="margin-top: 20px; color: var(--ink-2); font-size: 15px">Build it yourself instead of pulling:</p>
+        <pre>git clone https://github.com/alexanderschubert/rackview.git
+cd rackview
+NUR_BAUEN=1 bash docker/app/bauen.sh</pre>
+        <div class="merke">
+          Then open <code>http://&lt;server&gt;:8080</code> and create an account –
+          the first one becomes administrator.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="einstellungen" class="gefaerbt">
+  <div class="bahn">
+    <div class="kopfzeile mitte">
+      <span class="marke">Settings</span>
+      <h2>All optional.</h2>
+      <p class="gross leise">Without a value, the default on the right applies.</p>
+    </div>
+
+    <div class="rahmen">
+      <table>
+        <thead>
+          <tr><th>Variable</th><th>Meaning</th><th>Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="wert">TZ</td><td>Time zone for logs and the nightly backup</td><td class="wert">UTC</td></tr>
+          <tr><td class="wert">RACKVIEW_REGISTRATION</td><td>Whether anyone may create an account on the sign-in page</td><td class="wert">true</td></tr>
+          <tr><td class="wert">BACKUP_SCHEDULE</td><td>Cron expression for the backup to <code>/config/backups</code>. The Unraid template fills it in; without a value, no backups are made.</td><td class="wert">0 3 * * *</td></tr>
+          <tr><td class="wert">RETENTION_DAYS</td><td>How long backups are kept</td><td class="wert">14</td></tr>
+          <tr><td class="wert">OIDC_ENABLED</td><td>Sign-in through a provider such as Authentik, next to the password</td><td class="wert">false</td></tr>
+          <tr><td class="wert">DB_HOST</td><td>Set = your own PostgreSQL database instead of the built-in one</td><td class="wert">empty</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="bahn">
+    <div class="kopfzeile mitte">
+      <span class="marke">Technology</span>
+      <h2>What it runs on.</h2>
+    </div>
+
+    <div class="fakten">
+      <div class="fakt"><b>Laravel 13</b><span>API in PHP 8.4</span></div>
+      <div class="fakt"><b>Vue 3</b><span>Interface, built with Vite</span></div>
+      <div class="fakt"><b>PostgreSQL 17</b><span>in the container or separate</span></div>
+      <div class="fakt"><b>1 container</b><span>Nginx, PHP-FPM, database, cron</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="bahn">
+    <p>RackView · self-hosted, no account with anyone. The images show the interface with sample data (the screenshots show the German interface).</p>
+    <p>A project by Alexander Schubert, from his own homelab. Much of the code is written with Claude, an AI assistant from Anthropic.</p>
+    <p>Source code and questions on <a href="https://github.com/alexanderschubert/rackview">GitHub</a> · MIT license</p>
+  </div>
+</footer>
+
+</body>
+</html>
