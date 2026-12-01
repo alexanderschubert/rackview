@@ -12,18 +12,18 @@ for (const [pfad, inhalt] of Object.entries(bereichsDateien)) {
   kataloge[kennung][bereich] = inhalt
 }
 export const sprachen = Object.keys(kataloge).sort()
-export const sprache = ref('en')
+export const sprache = ref('de')
 const speicherschluessel = 'rackview-language'
 
 export function spracheSetzen(wert) {
-  sprache.value = sprachen.includes(wert) ? wert : 'en'
+  sprache.value = sprachen.includes(wert) ? wert : 'de'
   if (typeof document !== 'undefined') document.documentElement.lang = sprache.value
   try { localStorage.setItem(speicherschluessel, sprache.value) } catch {}
 }
 
 export function spracheLaden() {
-  let gespeichert = 'en'
-  try { gespeichert = localStorage.getItem(speicherschluessel) || 'en' } catch {}
+  let gespeichert = 'de'
+  try { gespeichert = localStorage.getItem(speicherschluessel) || 'de' } catch {}
   spracheSetzen(gespeichert)
 }
 

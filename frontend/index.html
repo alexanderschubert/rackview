@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -28,16 +28,16 @@
     <div id="app">
       <div class="startanzeige" role="status" aria-live="polite">
         <h1>RackView</h1>
-        <p id="startmeldung">Loading RackView…</p>
+        <p id="startmeldung">RackView wird geladen…</p>
       </div>
     </div>
     <script>
       // Kleine Starttexte ohne Modul-Download; weitere Sprachen hier ergaenzen.
       (() => {
         const starttexte = { en: 'Loading RackView…', de: 'RackView wird geladen…' }
-        let sprache = 'en'
-        try { sprache = localStorage.getItem('rackview-language') || 'en' } catch {}
-        const ausgewaehlt = Object.prototype.hasOwnProperty.call(starttexte, sprache) ? sprache : 'en'
+        let sprache = 'de'
+        try { sprache = localStorage.getItem('rackview-language') || 'de' } catch {}
+        const ausgewaehlt = Object.prototype.hasOwnProperty.call(starttexte, sprache) ? sprache : 'de'
         document.documentElement.lang = ausgewaehlt
         document.getElementById('startmeldung').textContent = starttexte[ausgewaehlt]
       })()
