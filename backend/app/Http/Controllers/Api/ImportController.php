@@ -75,7 +75,7 @@ class ImportController extends Controller
         });
 
         return response()->json([
-            'message' => 'Import abgeschlossen.',
+            'message' => __('extra.import.finished'),
             'modus' => $plan['modus'],
             'angelegt' => $ergebnis,
             'hinweise' => $plan['hinweise'],
@@ -955,7 +955,7 @@ class ImportController extends Controller
     /** Lange Namen in Hinweisen kuerzen, damit die Meldung lesbar bleibt. */
     private function kurz(mixed $wert): string
     {
-        $text = is_scalar($wert) ? (string) $wert : 'ohne Namen';
+        $text = is_scalar($wert) ? (string) $wert : __('extra.import.unnamed');
 
         return mb_strlen($text) > 40 ? mb_substr($text, 0, 40).'…' : $text;
     }

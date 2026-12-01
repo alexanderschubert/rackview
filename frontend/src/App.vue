@@ -2370,7 +2370,7 @@ async function moveDevice(device, zielRack, start) {
 
     if (nachRackId !== vonRackId) {
       await loadDevices(nachRackId)
-      showSuccess(`„${device.name}" nach „${zielRack.name}" verschoben (${heBereich(start, getDeviceHeight(device))}).`)
+      showSuccess(mld('deviceMovedToRack', { name: device.name, rack: zielRack.name, units: heBereich(start, getDeviceHeight(device)) }))
     }
 
     // Panel auf das frisch geladene Objekt zeigen lassen

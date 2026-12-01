@@ -59,5 +59,6 @@
   "tooManyNewAccounts": "Zu viele neue Konten von dieser Adresse. Bitte später erneut versuchen.",
   "devicePhoto": "Foto des Geräts",
   "faceplateFront": "Frontansicht",
-  "faceplateRear": "Rückansicht"
+  "faceplateRear": "Rückansicht",
+  "deviceMovedToRack": "Gerät „{name}\" nach „{rack}\" verschoben ({units})."
 }

@@ -184,7 +184,7 @@ class TwoFactor
             $wert = strpos(self::BASE32, $zeichen);
 
             if ($wert === false) {
-                throw new InvalidArgumentException('Ungültiger Base32-Schlüssel.');
+                throw new InvalidArgumentException('Invalid Base32 key.');
             }
 
             $bits .= str_pad(decbin($wert), 5, '0', STR_PAD_LEFT);
