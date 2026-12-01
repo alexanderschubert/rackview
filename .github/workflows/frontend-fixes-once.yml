@@ -1,0 +1,91 @@
+name: Frontend string fixes (one-time)
+on:
+  push:
+    branches: [eng-trans]
+    paths: ['.github/workflows/frontend-fixes-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/eng-trans'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eng-trans
+      - name: Guard
+        run: "! grep -q faceplateRear frontend/src/components/DeviceFaceplate.vue"
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          import json
+          NL = chr(10)
+          Q = chr(34)
+          def rd(p):
+              with open(p, encoding='utf-8') as f:
+                  return f.read()
+          def wr(p, t):
+              with open(p, 'w', encoding='utf-8', newline='') as f:
+                  f.write(t)
+          out = {}
+          p = 'frontend/src/App.vue'
+          t = rd(p)
+          phrase = 'Foto des Geräts'
+          n = 0
+          for attr in ('alt', 'title', 'aria-label'):
+              old = attr + '=' + Q + phrase + Q
+              n += t.count(old)
+              t = t.replace(old, ':' + attr + '=' + Q + "mld('devicePhoto')" + Q)
+          old = "'" + phrase + "'"
+          n += t.count(old)
+          t = t.replace(old, "mld('devicePhoto')")
+          old = '>' + phrase + '<'
+          n += t.count(old)
+          t = t.replace(old, '>{{ ' + "mld('devicePhoto')" + ' }}<')
+          assert n >= 1, ('photo text not found', n)
+          out[p] = t
+          p = 'frontend/src/components/DeviceFaceplate.vue'
+          t = rd(p)
+          old = "${rueckseite ? 'Rückansicht' : 'Frontansicht'}"
+          assert t.count(old) == 1, ('faceplate label', t.count(old))
+          t = t.replace(old, "${uebersetzen(rueckseite ? 'meldungen.faceplateRear' : 'meldungen.faceplateFront')}")
+          imp = "import { computed, onBeforeUnmount, onMounted, ref } from 'vue'"
+          assert t.count(imp) == 1, ('faceplate import', t.count(imp))
+          t = t.replace(imp, imp + NL + "import { uebersetzen } from '../i18n/index.js'")
+          out[p] = t
+          p = 'frontend/src/components/LoginView.vue'
+          t = rd(p)
+          assert t.count('deine@adresse.de') == 1, ('login hint', t.count('deine@adresse.de'))
+          out[p] = t.replace('deine@adresse.de', 'you@example.com')
+          MSG = {
+              'devicePhoto': ('Foto des Geräts', 'Photo of the device'),
+              'faceplateFront': ('Frontansicht', 'Front view'),
+              'faceplateRear': ('Rückansicht', 'Rear view'),
+          }
+          for lg, i in (('de', 0), ('en', 1)):
+              jp = 'frontend/src/i18n/locales/%s/meldungen.json' % lg
+              d = json.loads(rd(jp))
+              for k, v in MSG.items():
+                  assert k not in d, ('key exists', k)
+                  d[k] = v[i]
+              out[jp] = json.dumps(d, ensure_ascii=False, indent=2) + NL
+          for pth, txt in out.items():
+              wr(pth, txt)
+          print('patched', len(out), 'files, photo occurrences:', n)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src
+          git commit -m "Translate remaining frontend strings: device photo label, faceplate label, login hint"
+          git push origin HEAD:eng-trans
