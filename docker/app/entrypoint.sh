@@ -163,10 +163,6 @@ if [ "${INTERNE_DB}" = "1" ]; then
   fi
 
   log "Starte PostgreSQL fuer die Einrichtung ..."
-  # Ein Rest aus einem frueheren Start (Besitzer postgres) darf nicht
-  # stehen bleiben: Hosts mit fs.protected_regular verweigern selbst
-  # root das erneute Oeffnen - der Container startet dann nie wieder.
-  rm -f /tmp/postgres-start.log
   : > /tmp/postgres-start.log
   chown postgres:postgres /tmp/postgres-start.log
 
