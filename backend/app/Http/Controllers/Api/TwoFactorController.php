@@ -39,7 +39,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if ($user->hasTwoFactor()) {
-            return response()->json(['message' => 'Die Zwei-Faktor-Anmeldung ist bereits aktiv.'], 422);
+            return response()->json(['message' => __('rackview.twofactor.already_active')], 422);
         }
 
         $secret = TwoFactor::newSecret();
@@ -63,22 +63,22 @@ class TwoFactorController extends Controller
 
         $request->validate(
             ['code' => ['required', 'string', 'max:20']],
-            ['code.required' => 'Bitte den Code aus der App eingeben.'],
+            ['code.required' => __('rackview.twofactor.code_required')],
         );
 
         if ($user->hasTwoFactor()) {
-            return response()->json(['message' => 'Die Zwei-Faktor-Anmeldung ist bereits aktiv.'], 422);
+            return response()->json(['message' => __('rackview.twofactor.already_active')], 422);
         }
 
         if (empty($user->two_factor_secret)) {
-            return response()->json(['message' => 'Bitte die Einrichtung zuerst starten.'], 422);
+            return response()->json(['message' => __('rackview.twofactor.start_first')], 422);
         }
 
         $schritt = TwoFactor::verify($user->two_factor_secret, (string) $request->input('code'));
 
         if ($schritt === null) {
             throw ValidationException::withMessages([
-                'code' => 'Der Code stimmt nicht. Prüfe, ob die Uhrzeit auf dem Handy stimmt, und nimm den nächsten Code.',
+                'code' => __('rackview.twofactor.code_wrong'),
             ]);
         }
 
@@ -106,7 +106,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if (! $user->hasTwoFactor()) {
-            return response()->json(['message' => 'Die Zwei-Faktor-Anmeldung ist nicht aktiv.'], 422);
+            return response()->json(['message' => __('rackview.twofactor.not_active')], 422);
         }
 
         $wiederherstellung = TwoFactor::newRecoveryCodes();

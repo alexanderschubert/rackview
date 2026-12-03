@@ -124,7 +124,7 @@ class PortConnectionController extends Controller
         $this->restorePortStatus($data);
 
         return response()->json([
-            'message' => 'Verbindung wurde gelöscht.',
+            'message' => __('rackview.connection.deleted'),
         ]);
     }
 
@@ -138,19 +138,19 @@ class PortConnectionController extends Controller
 
         if (! $sourcePort || ! $targetPort) {
             throw ValidationException::withMessages([
-                $sourcePort ? 'target_port_id' : 'source_port_id' => 'Der ausgewählte Port existiert nicht.',
+                $sourcePort ? 'target_port_id' : 'source_port_id' => __('rackview.connection.port_missing'),
             ]);
         }
 
         if ((int) $sourcePort->device_id !== (int) $data['source_device_id']) {
             throw ValidationException::withMessages([
-                'source_port_id' => 'Der Quellport gehört nicht zum angegebenen Quellgerät.',
+                'source_port_id' => __('rackview.connection.source_mismatch'),
             ]);
         }
 
         if ((int) $targetPort->device_id !== (int) $data['target_device_id']) {
             throw ValidationException::withMessages([
-                'target_port_id' => 'Der Zielport gehört nicht zum angegebenen Zielgerät.',
+                'target_port_id' => __('rackview.connection.target_mismatch'),
             ]);
         }
 
@@ -159,7 +159,7 @@ class PortConnectionController extends Controller
             (int) $data['source_port_id'] === (int) $data['target_port_id']
         ) {
             throw ValidationException::withMessages([
-                'target_port_id' => 'Ein Port kann nicht mit sich selbst verbunden werden.',
+                'target_port_id' => __('rackview.connection.self'),
             ]);
         }
     }
@@ -189,7 +189,7 @@ class PortConnectionController extends Controller
 
         if ($query->exists()) {
             throw ValidationException::withMessages([
-                'source_port_id' => 'Mindestens einer der ausgewählten Ports ist bereits verbunden.',
+                'source_port_id' => __('rackview.connection.in_use'),
             ]);
         }
     }

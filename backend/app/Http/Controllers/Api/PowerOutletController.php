@@ -48,11 +48,11 @@ class PowerOutletController extends Controller
             $ziel = Device::query()->ownedBy(Auth::id())->find($zielId);
 
             if (! $ziel) {
-                abort(422, 'Dieses Gerät gibt es nicht.');
+                abort(422, __('rackview.outlet.no_device'));
             }
 
             if ((int) $ziel->id === (int) $device->id) {
-                abort(422, 'Eine Leiste kann nicht in sich selbst stecken.');
+                abort(422, __('rackview.outlet.self'));
             }
 
             // Steckt das Geraet schon woanders?
@@ -67,7 +67,7 @@ class PowerOutletController extends Controller
                     // sprintf statt Einbettung: die typografischen
                     // Anfuehrungszeichen sollen keine Zeichenkette beenden.
                     'message' => sprintf(
-                        '„%s“ steckt schon in „%s“ auf Platz %d.',
+                        __('rackview.outlet.already_plugged'),
                         $ziel->name,
                         $bisher->device->name,
                         $bisher->position

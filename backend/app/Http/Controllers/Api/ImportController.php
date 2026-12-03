@@ -75,7 +75,7 @@ class ImportController extends Controller
         });
 
         return response()->json([
-            'message' => 'Import abgeschlossen.',
+            'message' => __('extra.import.finished'),
             'modus' => $plan['modus'],
             'angelegt' => $ergebnis,
             'hinweise' => $plan['hinweise'],
@@ -102,10 +102,10 @@ class ImportController extends Controller
             'daten.locations' => ['nullable', 'array', 'max:'.self::MAX_ORTE],
             'daten.connections' => ['nullable', 'array', 'max:'.self::MAX_VERBINDUNGEN],
         ], [
-            'daten.format.in' => 'Das ist keine RackView-Sicherung.',
-            'daten.version.max' => 'Die Datei stammt aus einer neueren Fassung von RackView.',
-            'daten.racks.max' => 'Die Datei enthält zu viele Racks.',
-            'daten.locations.max' => 'Die Datei enthält zu viele Standorte.',
+            'daten.format.in' => __('rackview.import.not_backup'),
+            'daten.version.max' => __('rackview.import.newer_version'),
+            'daten.racks.max' => __('rackview.import.too_many_racks'),
+            'daten.locations.max' => __('rackview.import.too_many_locations'),
         ]);
 
         $modus = $request->input('modus');
@@ -233,7 +233,7 @@ class ImportController extends Controller
 
         foreach ($rohListe as $nr => $rohGeraet) {
             if ($anzahlGeraete >= self::MAX_GERAETE) {
-                $hinweise[] = 'Mehr als '.self::MAX_GERAETE.' Geräte: der Rest der Datei wurde übergangen.';
+                $hinweise[] = __('rackview.import.too_many_devices', ['max' => self::MAX_GERAETE]);
                 break;
             }
 
@@ -267,7 +267,7 @@ class ImportController extends Controller
     private function ortPruefen(mixed $roh, int $nr, array &$hinweise): ?array
     {
         if (! is_array($roh)) {
-            $hinweise[] = 'Standort '.($nr + 1).' übersprungen: kein gültiger Eintrag.';
+            $hinweise[] = __('rackview.import.location_invalid', ['nr' => $nr + 1]);
 
             return null;
         }
@@ -278,8 +278,10 @@ class ImportController extends Controller
         ]);
 
         if ($pruefung->fails()) {
-            $hinweise[] = 'Standort "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: '
-                .$pruefung->errors()->first();
+            $hinweise[] = __('rackview.import.location_skipped', [
+                'name' => $this->kurz($roh['name'] ?? __('rackview.import.number', ['nr' => $nr + 1])),
+                'reason' => $pruefung->errors()->first(),
+            ]);
 
             return null;
         }
@@ -290,7 +292,7 @@ class ImportController extends Controller
     private function rackPruefen(mixed $roh, int $nr, array &$hinweise): ?array
     {
         if (! is_array($roh)) {
-            $hinweise[] = 'Rack '.($nr + 1).' übersprungen: kein gültiger Eintrag.';
+            $hinweise[] = __('rackview.import.rack_invalid', ['nr' => $nr + 1]);
 
             return null;
         }
@@ -303,8 +305,10 @@ class ImportController extends Controller
         ]);
 
         if ($pruefung->fails()) {
-            $hinweise[] = 'Rack "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: '
-                .$pruefung->errors()->first();
+            $hinweise[] = __('rackview.import.rack_skipped', [
+                'name' => $this->kurz($roh['name'] ?? __('rackview.import.number', ['nr' => $nr + 1])),
+                'reason' => $pruefung->errors()->first(),
+            ]);
 
             return null;
         }
@@ -320,7 +324,7 @@ class ImportController extends Controller
     private function geraetPruefen(mixed $roh, ?array $rack, string $wo, int $nr, array &$hinweise): ?array
     {
         if (! is_array($roh)) {
-            $hinweise[] = 'Gerät '.($nr + 1).' in "'.$wo.'" übersprungen: kein gültiger Eintrag.';
+            $hinweise[] = __('rackview.import.device_invalid', ['nr' => $nr + 1, 'where' => $wo]);
 
             return null;
         }
@@ -368,8 +372,10 @@ class ImportController extends Controller
         ]);
 
         if ($pruefung->fails()) {
-            $hinweise[] = 'Gerät "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1))).'" übersprungen: '
-                .$pruefung->errors()->first();
+            $hinweise[] = __('rackview.import.device_skipped', [
+                'name' => $this->kurz($roh['name'] ?? __('rackview.import.number', ['nr' => $nr + 1])),
+                'reason' => $pruefung->errors()->first(),
+            ]);
 
             return null;
         }
@@ -386,9 +392,13 @@ class ImportController extends Controller
             $ende = $geraet['start_unit'] + $geraet['height_units'] - 1;
 
             if ($ende > $rack['height_units']) {
-                $hinweise[] = 'Gerät "'.$this->kurz($geraet['name']).'" übersprungen: '
-                    ."liegt mit HE {$geraet['start_unit']}–{$ende} außerhalb des Racks "
-                    .'"'.$rack['name'].'" ('.$rack['height_units'].' HE).';
+                $hinweise[] = __('rackview.import.device_outside_rack', [
+                    'name' => $this->kurz($geraet['name']),
+                    'start' => $geraet['start_unit'],
+                    'end' => $ende,
+                    'rack' => $rack['name'],
+                    'units' => $rack['height_units'],
+                ]);
 
                 return null;
             }
@@ -414,7 +424,7 @@ class ImportController extends Controller
 
         foreach ($rohGeraet['ports'] ?? [] as $nr => $roh) {
             if (count($ports) >= self::MAX_PORTS) {
-                $hinweise[] = 'Gerät "'.$this->kurz($geraet).'": mehr als '.self::MAX_PORTS.' Ports, der Rest wurde übergangen.';
+                $hinweise[] = __('rackview.import.device_too_many_ports', ['name' => $this->kurz($geraet), 'max' => self::MAX_PORTS]);
                 break;
             }
 
@@ -436,8 +446,11 @@ class ImportController extends Controller
             ]);
 
             if ($pruefung->fails()) {
-                $hinweise[] = 'Port "'.$this->kurz($roh['name'] ?? ('Nummer '.($nr + 1)))
-                    .'" an "'.$this->kurz($geraet).'" übersprungen: '.$pruefung->errors()->first();
+                $hinweise[] = __('rackview.import.port_skipped', [
+                    'name' => $this->kurz($roh['name'] ?? __('rackview.import.number', ['nr' => $nr + 1])),
+                    'device' => $this->kurz($geraet),
+                    'reason' => $pruefung->errors()->first(),
+                ]);
 
                 continue;
             }
@@ -448,7 +461,10 @@ class ImportController extends Controller
             $schluessel = mb_strtolower($port['name']);
 
             if (isset($namen[$schluessel])) {
-                $hinweise[] = 'Port "'.$this->kurz($port['name']).'" an "'.$this->kurz($geraet).'" kommt doppelt vor und wurde einmal übersprungen.';
+                $hinweise[] = __('rackview.import.port_duplicate', [
+                    'name' => $this->kurz($port['name']),
+                    'device' => $this->kurz($geraet),
+                ]);
 
                 continue;
             }
@@ -478,8 +494,10 @@ class ImportController extends Controller
 
         foreach ($rohGeraet['outlets'] ?? [] as $nr => $roh) {
             if (count($plaetze) >= PowerOutletSync::MAX_OUTLETS) {
-                $hinweise[] = 'Gerät "'.$this->kurz($geraet).'": mehr als '.PowerOutletSync::MAX_OUTLETS
-                    .' Steckplätze, der Rest wurde übergangen.';
+                $hinweise[] = __('rackview.import.device_too_many_outlets', [
+                    'name' => $this->kurz($geraet),
+                    'max' => PowerOutletSync::MAX_OUTLETS,
+                ]);
                 break;
             }
 
@@ -495,8 +513,11 @@ class ImportController extends Controller
             ]);
 
             if ($pruefung->fails()) {
-                $hinweise[] = 'Steckplatz '.($nr + 1).' an "'.$this->kurz($geraet).'" übersprungen: '
-                    .$pruefung->errors()->first();
+                $hinweise[] = __('rackview.import.outlet_skipped', [
+                    'nr' => $nr + 1,
+                    'device' => $this->kurz($geraet),
+                    'reason' => $pruefung->errors()->first(),
+                ]);
 
                 continue;
             }
@@ -504,8 +525,10 @@ class ImportController extends Controller
             $platz = $pruefung->validated();
 
             if (isset($belegt[$platz['position']])) {
-                $hinweise[] = 'Steckplatz '.$platz['position'].' an "'.$this->kurz($geraet)
-                    .'" kommt doppelt vor und wurde einmal übersprungen.';
+                $hinweise[] = __('rackview.import.outlet_duplicate', [
+                    'position' => $platz['position'],
+                    'device' => $this->kurz($geraet),
+                ]);
 
                 continue;
             }
@@ -552,13 +575,13 @@ class ImportController extends Controller
 
                         if ($stelle === null) {
                             $hinweise[] = sprintf(
-                                'Steckplatz %d an "%s" bleibt frei: das angeschlossene Gerät fehlt in der Datei.',
+                                __('rackview.import.outlet_free_missing'),
                                 $platz['position'],
                                 $this->kurz($geraet['name'])
                             );
                         } elseif (isset($schonBelegt[$schluessel])) {
                             $hinweise[] = sprintf(
-                                'Steckplatz %d an "%s" bleibt frei: das Gerät steckt in der Datei schon an anderer Stelle.',
+                                __('rackview.import.outlet_free_elsewhere'),
                                 $platz['position'],
                                 $this->kurz($geraet['name'])
                             );
@@ -593,7 +616,7 @@ class ImportController extends Controller
             $zielPort = $portStelle[(string) ($eintrag['target_port_id'] ?? '')] ?? null;
 
             if ($quellPort === null || $zielPort === null) {
-                $hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: einer der beiden Ports fehlt in der Datei.';
+                $hinweise[] = __('rackview.import.connection_ports_missing', ['nr' => $nr + 1]);
 
                 continue;
             }
@@ -603,13 +626,13 @@ class ImportController extends Controller
             $b = implode('-', $zielPort);
 
             if ($a === $b) {
-                $hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: Quelle und Ziel sind derselbe Port.';
+                $hinweise[] = __('rackview.import.connection_same_port', ['nr' => $nr + 1]);
 
                 continue;
             }
 
             if (isset($gesehen[$a]) || isset($gesehen[$b])) {
-                $hinweise[] = 'Verbindung '.($nr + 1).' übersprungen: einer der Ports ist bereits verbunden.';
+                $hinweise[] = __('rackview.import.connection_port_in_use', ['nr' => $nr + 1]);
 
                 continue;
             }
@@ -908,8 +931,10 @@ class ImportController extends Controller
             $versuch = "{$name} ({$zahl})";
 
             if (! isset($belegt[mb_strtolower($versuch)])) {
-                $hinweise[] = 'Der Name "'.$this->kurz($name).'" ist schon vergeben, '
-                    .($wort === 'Rack' ? 'das Rack' : 'der Standort').' heißt jetzt "'.$versuch.'".';
+                $hinweise[] = __($wort === 'Rack' ? 'rackview.import.name_taken_rack' : 'rackview.import.name_taken_location', [
+                    'name' => $this->kurz($name),
+                    'new' => $versuch,
+                ]);
 
                 return $versuch;
             }
@@ -930,7 +955,7 @@ class ImportController extends Controller
     /** Lange Namen in Hinweisen kuerzen, damit die Meldung lesbar bleibt. */
     private function kurz(mixed $wert): string
     {
-        $text = is_scalar($wert) ? (string) $wert : 'ohne Namen';
+        $text = is_scalar($wert) ? (string) $wert : __('extra.import.unnamed');
 
         return mb_strlen($text) > 40 ? mb_substr($text, 0, 40).'…' : $text;
     }

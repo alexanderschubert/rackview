@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { uebersetzen } from '../i18n/index.js'
 import { portForm, rj45Kontakte, rj45Oeffnung, schukoTeile, sfpTeile, stromTeile, usbTeile } from '../lib/ports.js'
 
 const props = defineProps({
@@ -697,7 +698,7 @@ const schrift = computed(() => {
     :viewBox="`0 0 ${W} ${H}`"
     preserveAspectRatio="none"
     role="img"
-    :aria-label="`${rueckseite ? 'Rückansicht' : 'Frontansicht'} ${device.name}`"
+    :aria-label="`${uebersetzen(rueckseite ? 'meldungen.faceplateRear' : 'meldungen.faceplateFront')} ${device.name}`"
   >
     <defs>
       <linearGradient :id="`metall-${device.id}-${side}`" x1="0" y1="0" x2="0" y2="1">

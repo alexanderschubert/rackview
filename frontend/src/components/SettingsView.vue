@@ -1,6 +1,10 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { qrSvg } from '../lib/qr.js'
+import { sprache, sprachen, spracheSetzen, uebersetzen } from '../i18n/index.js'
+
+const t = (schluessel, werte) => uebersetzen('einstellungen.' + schluessel, werte)
+const SPRACHEN = { en: 'English', de: 'Deutsch' }
 
 const props = defineProps({
   user: { type: Object, required: true },
@@ -13,18 +17,20 @@ const props = defineProps({
 
 const emit = defineEmits(['user-updated', 'account-deleted', 'theme'])
 
-const ANSICHTEN = [
-  { wert: 'auto', label: 'Automatisch', hinweis: 'Folgt dem System' },
-  { wert: 'light', label: 'Hell', hinweis: '' },
-  { wert: 'dark', label: 'Dunkel', hinweis: '' },
-]
+const ANSICHTEN = computed(() => [
+  { wert: 'auto', label: t('ansichtAuto'), hinweis: t('ansichtAutoHinweis') },
+  { wert: 'light', label: t('ansichtHell'), hinweis: '' },
+  { wert: 'dark', label: t('ansichtDunkel'), hinweis: '' },
+])
 
 // --- Hilfen ---------------------------------------------------
 
-const datumFormat = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-
 function datum(iso) {
-  return iso ? datumFormat.format(new Date(iso)) : '–'
+  if (!iso) return '–'
+
+  const format = new Intl.DateTimeFormat(sprache.value === 'de' ? 'de-DE' : 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' })
+
+  return format.format(new Date(iso))
 }
 
 function zuletztAktiv(iso) {
@@ -32,12 +38,12 @@ function zuletztAktiv(iso) {
 
   const minuten = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
 
-  if (minuten < 2) return 'gerade eben'
-  if (minuten < 60) return `vor ${minuten} Min.`
+  if (minuten < 2) return t('geradeEben')
+  if (minuten < 60) return t('vorMinuten', { anzahl: minuten })
 
   const stunden = Math.round(minuten / 60)
 
-  return stunden < 24 ? `vor ${stunden} Std.` : `am ${datum(iso)}`
+  return stunden < 24 ? t('vorStunden', { anzahl: stunden }) : t('amDatum', { datum: datum(iso) })
 }
 
 function initialen(name) {
@@ -47,8 +53,8 @@ function initialen(name) {
 
 // Gleiche Pruefung wie im Backend, spart einen Umweg ueber den Server
 function passwortFehler(passwort, wiederholung) {
-  if (passwort.length < 10) return 'Das Passwort muss mindestens 10 Zeichen lang sein.'
-  if (passwort !== wiederholung) return 'Die beiden Passwörter stimmen nicht überein.'
+  if (passwort.length < 10) return t('passwortZuKurz')
+  if (passwort !== wiederholung) return t('passwortUngleich')
   return ''
 }
 
@@ -82,7 +88,7 @@ async function profilSpeichern() {
     })
 
     emit('user-updated', antwort.user)
-    profil.erfolg = 'Profil gespeichert.'
+    profil.erfolg = t('profilGespeichert')
     await kontenLaden()
   } catch (error) {
     profil.fehler = error.message
@@ -121,7 +127,7 @@ async function passwortAendern() {
     passwort.erfolg = antwort.message
   } catch (error) {
     passwort.fehler = error.status === 429
-      ? 'Zu viele Versuche. Bitte warte eine Minute.'
+      ? t('zuVieleVersuche')
       : error.message
   } finally {
     passwort.laedt = false
@@ -213,7 +219,7 @@ async function zweiFaktorBestaetigen() {
 
     emit('user-updated', antwort.user)
   } catch (error) {
-    zweiFaktor.fehler = error.status === 429 ? 'Zu viele Versuche. Bitte warte eine Minute.' : error.message
+    zweiFaktor.fehler = error.status === 429 ? t('zuVieleVersuche') : error.message
     zweiFaktor.code = ''
   } finally {
     zweiFaktor.laedt = false
@@ -227,7 +233,7 @@ function zweiFaktorAbbrechen() {
 }
 
 async function neueWiederherstellungscodes() {
-  if (!confirm('Neue Wiederherstellungscodes erzeugen? Die bisherigen werden damit ungültig.')) return
+  if (!confirm(t('confirmNeueCodes'))) return
 
   zweiFaktorMeldungenLeeren()
 
@@ -248,7 +254,7 @@ async function neueWiederherstellungscodes() {
 }
 
 async function zweiFaktorAbschalten() {
-  if (!confirm('Zwei-Faktor-Anmeldung abschalten? Danach genügt wieder das Passwort allein.')) return
+  if (!confirm(t('confirmAbschalten'))) return
 
   zweiFaktorMeldungenLeeren()
 
@@ -259,7 +265,7 @@ async function zweiFaktorAbschalten() {
       const antwort = await props.api('/profile/two-factor', { method: 'DELETE' })
 
       Object.assign(zweiFaktor, { aktiv: false, seit: null, uebrig: 0, codes: null })
-      zweiFaktor.erfolg = 'Zwei-Faktor-Anmeldung abgeschaltet.'
+      zweiFaktor.erfolg = t('zfAbgeschaltet')
 
       emit('user-updated', antwort.user)
     } finally {
@@ -272,13 +278,13 @@ async function zweiFaktorAbschalten() {
 
 function codesAlsText() {
   return [
-    'RackView – Wiederherstellungscodes',
-    `Konto: ${props.user.email}`,
-    `Erstellt: ${datum(new Date().toISOString())}`,
+    t('codesDateiTitel'),
+    t('codesDateiKonto', { email: props.user.email }),
+    t('codesDateiErstellt', { datum: datum(new Date().toISOString()) }),
     '',
     ...zweiFaktor.codes,
     '',
-    'Jeder Code gilt einmal. Sicher aufbewahren, z. B. im Passwortmanager.',
+    t('codesDateiHinweis'),
   ].join('\n')
 }
 
@@ -301,11 +307,11 @@ async function codesKopieren() {
   // Die Zwischenablage gibt der Browser nur ueber HTTPS (oder localhost) frei
   try {
     await navigator.clipboard.writeText(codesAlsText())
-    zweiFaktor.erfolg = 'Codes in die Zwischenablage kopiert.'
+    zweiFaktor.erfolg = t('codesKopiert')
   } catch {
     zweiFaktor.fehler = window.isSecureContext
-      ? 'Kopieren hat nicht geklappt – bitte als Datei speichern.'
-      : 'Kopieren erlaubt der Browser nur über HTTPS – bitte als Datei speichern.'
+      ? t('kopierenFehlgeschlagen')
+      : t('kopierenHttps')
   }
 }
 
@@ -318,7 +324,7 @@ async function eigenesKontoLoeschen() {
 
   loeschen.fehler = ''
 
-  if (!confirm('Dein Konto und alle deine Racks, Geräte, Ports und Verbindungen endgültig löschen?\n\nDas lässt sich nicht rückgängig machen.')) return
+  if (!confirm(t('confirmEigenesKonto'))) return
 
   loeschen.laedt = true
 
@@ -331,7 +337,7 @@ async function eigenesKontoLoeschen() {
     emit('account-deleted')
   } catch (error) {
     loeschen.fehler = error.status === 429
-      ? 'Zu viele Versuche. Bitte warte eine Minute.'
+      ? t('zuVieleVersuche')
       : error.message
   } finally {
     loeschen.laedt = false
@@ -382,7 +388,7 @@ async function bestaetigen() {
     })
   } catch (error) {
     bestaetigung.fehler = error.status === 429
-      ? 'Zu viele Versuche. Bitte warte eine Minute.'
+      ? t('zuVieleVersuche')
       : error.message
     return
   } finally {
@@ -485,13 +491,13 @@ async function kontoSpeichern() {
     if (editor.value === eintrag) editor.value = null
 
     if (neu) {
-      kontenErfolg.value = `Konto für ${daten.name} angelegt.`
+      kontenErfolg.value = t('kontoAngelegt', { name: daten.name })
     } else if (daten.password) {
-      kontenErfolg.value = `Konto gespeichert. ${daten.name} wurde auf allen Geräten abgemeldet.`
+      kontenErfolg.value = t('kontoGespeichertAbgemeldet', { name: daten.name })
     } else if (daten.disable_two_factor) {
-      kontenErfolg.value = `Konto gespeichert. Die Zwei-Faktor-Anmeldung von ${daten.name} ist zurückgesetzt.`
+      kontenErfolg.value = t('kontoGespeichertZf', { name: daten.name })
     } else {
-      kontenErfolg.value = 'Konto gespeichert.'
+      kontenErfolg.value = t('kontoGespeichert')
     }
 
     await kontenLaden()
@@ -501,7 +507,7 @@ async function kontoSpeichern() {
 }
 
 async function kontoLoeschen(konto) {
-  if (!confirm(`Konto „${konto.name}" (${konto.email}) wirklich löschen?\n\nAlle Racks, Geräte und Verbindungen dieses Kontos werden mit gelöscht. Die Person wird sofort abgemeldet.`)) return
+  if (!confirm(t('confirmKontoLoeschen', { name: konto.name, email: konto.email }))) return
 
   kontenErfolg.value = ''
   kontenFehler.value = ''
@@ -519,7 +525,7 @@ async function kontoLoeschen(konto) {
 
     if (editor.value?.konto?.id === konto.id) editor.value = null
 
-    kontenErfolg.value = `Konto ${konto.name} gelöscht.`
+    kontenErfolg.value = t('kontoGeloescht', { name: konto.name })
     await kontenLaden()
   }, (error) => {
     if (eintrag && editor.value === eintrag) {
@@ -537,20 +543,20 @@ async function kontoLoeschen(konto) {
       <section class="panel settings-card">
         <div class="settings-heading">
           <div>
-            <span class="settings-kicker">Profil</span>
-            <h2>Mein Profil</h2>
-            <p>Dein Anzeigename und die E-Mail-Adresse, mit der du dich anmeldest.</p>
+            <span class="settings-kicker">{{ t('kickerProfil') }}</span>
+            <h2>{{ t('meinProfil') }}</h2>
+            <p>{{ t('profilHinweis') }}</p>
           </div>
         </div>
 
         <form class="settings-form" @submit.prevent="profilSpeichern">
           <label>
-            Name
+            {{ t('name') }}
             <input v-model="profil.name" type="text" autocomplete="name" maxlength="255" required />
           </label>
 
           <label>
-            E-Mail-Adresse
+            {{ t('email') }}
             <input v-model="profil.email" type="email" autocomplete="email" maxlength="255" required />
           </label>
 
@@ -564,11 +570,11 @@ async function kontoLoeschen(konto) {
               :disabled="!profilGeaendert || profil.laedt"
               @click="profilZuruecksetzen"
             >
-              Verwerfen
+              {{ t('verwerfen') }}
             </button>
 
             <button type="submit" class="settings-button primary" :disabled="!profilGeaendert || profil.laedt">
-              {{ profil.laedt ? 'Wird gespeichert …' : 'Speichern' }}
+              {{ profil.laedt ? t('wirdGespeichert') : t('speichern') }}
             </button>
           </div>
         </form>
@@ -577,16 +583,13 @@ async function kontoLoeschen(konto) {
       <section class="panel settings-card">
         <div class="settings-heading">
           <div>
-            <span class="settings-kicker">Sicherheit</span>
-            <h2>{{ user.via_oidc ? 'Passwort' : 'Passwort ändern' }}</h2>
+            <span class="settings-kicker">{{ t('sicherheit') }}</span>
+            <h2>{{ user.via_oidc ? t('passwort') : t('passwortAendern') }}</h2>
             <p v-if="user.via_oidc">
-              Dieses Konto meldet sich über den Anmeldedienst an und hat
-              hier kein Passwort. Eines wird nur gebraucht, wenn der
-              Dienst einmal nicht erreichbar ist – setzen lässt es sich
-              dann auf der Konsole mit
+              {{ t('oidcHinweis') }}
               <code>php artisan rackview:user</code>.
             </p>
-            <p v-else>Mindestens 10 Zeichen. Andere Geräte, auf denen du angemeldet bist, werden danach abgemeldet.</p>
+            <p v-else>{{ t('passwortHinweis') }}</p>
           </div>
         </div>
 
@@ -595,17 +598,17 @@ async function kontoLoeschen(konto) {
           <input type="text" name="username" :value="user.email" autocomplete="username" readonly hidden />
 
           <label>
-            Aktuelles Passwort
+            {{ t('passwortAktuell') }}
             <input v-model="passwort.aktuell" type="password" autocomplete="current-password" required />
           </label>
 
           <label>
-            Neues Passwort
+            {{ t('neuesPasswortLabel') }}
             <input v-model="passwort.neu" type="password" autocomplete="new-password" minlength="10" required />
           </label>
 
           <label>
-            Neues Passwort wiederholen
+            {{ t('passwortNeuWiederholen') }}
             <input v-model="passwort.wiederholung" type="password" autocomplete="new-password" minlength="10" required />
           </label>
 
@@ -614,7 +617,7 @@ async function kontoLoeschen(konto) {
 
           <div class="settings-actions">
             <button type="submit" class="settings-button primary" :disabled="passwort.laedt">
-              {{ passwort.laedt ? 'Wird geändert …' : 'Passwort ändern' }}
+              {{ passwort.laedt ? t('wirdGeaendert') : t('passwortAendern') }}
             </button>
           </div>
         </form>
@@ -624,16 +627,15 @@ async function kontoLoeschen(konto) {
     <section class="panel settings-card">
       <div class="settings-heading">
         <div>
-          <span class="settings-kicker">Darstellung</span>
-          <h2>Helle oder dunkle Ansicht</h2>
+          <span class="settings-kicker">{{ t('darstellung') }}</span>
+          <h2>{{ t('helleDunkle') }}</h2>
           <p>
-            Gilt für diesen Browser. „Automatisch“ folgt der Einstellung deines
-            Geräts. Umschalten geht auch jederzeit über ☾ oben rechts.
+            {{ t('darstellungHinweis') }}
           </p>
         </div>
       </div>
 
-      <div class="settings-theme" role="group" aria-label="Ansicht wählen">
+      <div class="settings-theme" role="group" :aria-label="t('ansichtWaehlen')">
         <button
           v-for="ansicht in ANSICHTEN"
           :key="ansicht.wert"
@@ -651,28 +653,47 @@ async function kontoLoeschen(konto) {
     <section class="panel settings-card">
       <div class="settings-heading">
         <div>
-          <span class="settings-kicker">Sicherheit</span>
+          <span class="settings-kicker">{{ t('spracheKicker') }}</span>
+          <h2>{{ t('spracheTitel') }}</h2>
+          <p>{{ t('spracheHinweis') }}</p>
+        </div>
+      </div>
+
+      <div class="settings-theme" role="group" :aria-label="t('spracheTitel')">
+        <button
+          v-for="kennung in sprachen"
+          :key="kennung"
+          type="button"
+          :class="{ aktiv: sprache === kennung }"
+          :aria-pressed="sprache === kennung"
+          @click="spracheSetzen(kennung)"
+        >
+          <strong>{{ SPRACHEN[kennung] || kennung }}</strong>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel settings-card">
+      <div class="settings-heading">
+        <div>
+          <span class="settings-kicker">{{ t('sicherheit') }}</span>
           <h2>
-            Zwei-Faktor-Anmeldung
-            <span v-if="zweiFaktor.aktiv" class="settings-badge aktiv">Aktiv</span>
+            {{ t('zweiFaktor') }}
+            <span v-if="zweiFaktor.aktiv" class="settings-badge aktiv">{{ t('aktiv') }}</span>
           </h2>
           <p>
-            Zusätzlich zum Passwort fragt RackView bei der Anmeldung einen Code aus
-            einer Authenticator-App ab – etwa Google Authenticator, Microsoft
-            Authenticator, 1Password oder Aegis.
+            {{ t('zweiFaktorHinweis') }}
           </p>
         </div>
       </div>
 
-      <div v-if="!zweiFaktor.geladen" class="settings-empty">Wird geladen …</div>
+      <div v-if="!zweiFaktor.geladen" class="settings-empty">{{ t('wirdGeladen') }}</div>
 
       <!-- Frisch erzeugte Wiederherstellungscodes: nur jetzt sichtbar -->
       <div v-else-if="zweiFaktor.codes" class="settings-codes">
-        <strong>Deine Wiederherstellungscodes</strong>
+        <strong>{{ t('deineCodes') }}</strong>
         <p class="settings-hint">
-          Mit einem dieser Codes kommst du in dein Konto, falls das Handy weg ist.
-          Jeder gilt einmal. Sie werden nur jetzt angezeigt – speichere sie zum
-          Beispiel in deinem Passwortmanager.
+          {{ t('codesHinweis') }}
         </p>
 
         <ol class="settings-code-liste">
@@ -680,10 +701,10 @@ async function kontoLoeschen(konto) {
         </ol>
 
         <div class="settings-actions">
-          <button type="button" class="settings-button" @click="codesKopieren">Kopieren</button>
-          <button type="button" class="settings-button" @click="codesHerunterladen">Als Datei speichern</button>
+          <button type="button" class="settings-button" @click="codesKopieren">{{ t('kopieren') }}</button>
+          <button type="button" class="settings-button" @click="codesHerunterladen">{{ t('alsDatei') }}</button>
           <button type="button" class="settings-button primary" @click="zweiFaktor.codes = null">
-            Ich habe sie gesichert
+            {{ t('gesichert') }}
           </button>
         </div>
       </div>
@@ -694,12 +715,12 @@ async function kontoLoeschen(konto) {
 
         <div class="settings-2fa-steps">
           <ol>
-            <li>In der Authenticator-App ein neues Konto hinzufügen.</li>
+            <li>{{ t('schritt1') }}</li>
             <li>
-              Den QR-Code scannen – oder den Schlüssel von Hand eingeben:
+              {{ t('schritt2') }}
               <code class="settings-secret">{{ inVierergruppen(zweiFaktor.einrichtung.secret) }}</code>
             </li>
-            <li>Den 6-stelligen Code aus der App hier eintragen:</li>
+            <li>{{ t('schritt3') }}</li>
           </ol>
 
           <input
@@ -711,14 +732,14 @@ async function kontoLoeschen(konto) {
             autocomplete="one-time-code"
             maxlength="7"
             placeholder="123456"
-            aria-label="Code aus der App"
+            :aria-label="t('codeAusApp')"
             required
           />
 
           <div class="settings-actions">
-            <button type="button" class="settings-button" @click="zweiFaktorAbbrechen">Abbrechen</button>
+            <button type="button" class="settings-button" @click="zweiFaktorAbbrechen">{{ t('abbrechen') }}</button>
             <button type="submit" class="settings-button primary" :disabled="zweiFaktor.laedt">
-              {{ zweiFaktor.laedt ? 'Wird geprüft …' : 'Aktivieren' }}
+              {{ zweiFaktor.laedt ? t('wirdGeprueft') : t('aktivieren') }}
             </button>
           </div>
         </div>
@@ -726,25 +747,25 @@ async function kontoLoeschen(konto) {
 
       <div v-else-if="zweiFaktor.aktiv" class="settings-2fa-status">
         <p>
-          Aktiv seit {{ datum(zweiFaktor.seit) }} ·
+          {{ t('aktivSeit', { datum: datum(zweiFaktor.seit) }) }} ·
           <span :class="{ 'settings-warn': zweiFaktor.uebrig <= 2 }">
-            {{ zweiFaktor.uebrig }} von 8 Wiederherstellungscodes übrig
+            {{ t('codesUebrig', { anzahl: zweiFaktor.uebrig }) }}
           </span>
         </p>
 
         <div class="settings-actions">
           <button type="button" class="settings-button danger settings-actions-start" :disabled="zweiFaktor.laedt" @click="zweiFaktorAbschalten">
-            Abschalten …
+            {{ t('abschalten') }}
           </button>
           <button type="button" class="settings-button" :disabled="zweiFaktor.laedt" @click="neueWiederherstellungscodes">
-            Neue Wiederherstellungscodes
+            {{ t('neueCodes') }}
           </button>
         </div>
       </div>
 
       <div v-else class="settings-actions">
         <button type="button" class="settings-button primary" :disabled="zweiFaktor.laedt" @click="zweiFaktorEinrichten">
-          Einrichten
+          {{ t('einrichten') }}
         </button>
       </div>
 
@@ -755,47 +776,45 @@ async function kontoLoeschen(konto) {
     <section v-if="user.is_admin" class="panel settings-card">
       <div class="settings-heading">
         <div>
-          <span class="settings-kicker">Verwaltung · Admin</span>
-          <h2>Konten</h2>
+          <span class="settings-kicker">{{ t('verwaltungAdmin') }}</span>
+          <h2>{{ t('konten') }}</h2>
           <p>
-            Jedes Konto hat seinen eigenen, getrennten Bereich. Als Admin legst du
-            Konten an, setzt Passwörter zurück und löschst Konten – deren Racks
-            und Geräte siehst du nicht.
+            {{ t('kontenHinweis') }}
           </p>
         </div>
 
         <button type="button" class="settings-button primary" :disabled="editor !== null" @click="kontoNeu">
-          + Konto anlegen
+          {{ t('kontoAnlegenPlus') }}
         </button>
       </div>
 
       <form v-if="editor" class="settings-editor" @submit.prevent="kontoSpeichern">
-        <h3>{{ editor.konto ? `${editor.konto.name} bearbeiten` : 'Neues Konto' }}</h3>
+        <h3>{{ editor.konto ? t('kontoBearbeitenTitel', { name: editor.konto.name }) : t('neuesKonto') }}</h3>
 
         <div class="settings-grid">
           <label>
-            Name
+            {{ t('name') }}
             <input v-model="editor.name" type="text" autocomplete="off" maxlength="255" required />
           </label>
 
           <label>
-            E-Mail-Adresse
+            {{ t('email') }}
             <input v-model="editor.email" type="email" autocomplete="off" maxlength="255" required />
           </label>
 
           <label>
-            {{ editor.konto ? 'Neues Passwort' : 'Passwort' }}
+            {{ editor.konto ? t('passwortNeu') : t('passwort') }}
             <input
               v-model="editor.passwort"
               type="password"
               autocomplete="new-password"
               :required="!editor.konto"
-              :placeholder="editor.konto ? 'Leer lassen = unverändert' : 'Mindestens 10 Zeichen'"
+              :placeholder="editor.konto ? t('leerLassen') : t('mindestensZehn')"
             />
           </label>
 
           <label>
-            Passwort wiederholen
+            {{ t('passwortWiederholen') }}
             <input
               v-model="editor.wiederholung"
               type="password"
@@ -808,26 +827,25 @@ async function kontoLoeschen(konto) {
         <label v-if="editor.konto && editor.konto.two_factor" class="settings-check">
           <input v-model="editor.zweiFaktorAus" type="checkbox" />
           <span>
-            <strong>Zwei-Faktor-Anmeldung zurücksetzen</strong>
-            <small>Falls das Handy weg ist: Anmeldung dann nur mit Passwort, 2FA lässt sich neu einrichten.</small>
+            <strong>{{ t('zfZuruecksetzen') }}</strong>
+            <small>{{ t('zfZuruecksetzenHinweis') }}</small>
           </span>
         </label>
 
         <label class="settings-check">
           <input v-model="editor.admin" type="checkbox" />
           <span>
-            <strong>Admin</strong>
-            <small>Darf Konten anlegen, zurücksetzen und löschen.</small>
+            <strong>{{ t('adminLabel') }}</strong>
+            <small>{{ t('adminHinweis') }}</small>
           </span>
         </label>
 
         <p class="settings-hint">
           <template v-if="editor.konto">
-            Ein neues Passwort meldet die Person auf allen Geräten ab.
+            {{ t('neuesPasswortAbmelden') }}
           </template>
           <template v-else>
-            Gib das Passwort auf sicherem Weg weiter. Die Person kann es danach
-            selbst unter „Passwort ändern" ersetzen.
+            {{ t('passwortWeitergeben') }}
           </template>
         </p>
 
@@ -841,13 +859,13 @@ async function kontoLoeschen(konto) {
             :disabled="editor.laedt || bestaetigungOffen"
             @click="kontoLoeschen(editor.konto)"
           >
-            Konto löschen …
+            {{ t('kontoLoeschenEditor') }}
           </button>
 
-          <button type="button" class="settings-button" @click="editorSchliessen">Abbrechen</button>
+          <button type="button" class="settings-button" @click="editorSchliessen">{{ t('abbrechen') }}</button>
 
           <button type="submit" class="settings-button primary" :disabled="editor.laedt || bestaetigungOffen">
-            {{ editor.laedt ? 'Wird gespeichert …' : editor.konto ? 'Speichern' : 'Konto anlegen' }}
+            {{ editor.laedt ? t('wirdGespeichert') : editor.konto ? t('speichern') : t('kontoAnlegen') }}
           </button>
         </div>
       </form>
@@ -855,7 +873,7 @@ async function kontoLoeschen(konto) {
       <div v-if="kontenFehler" class="settings-message error" role="alert">{{ kontenFehler }}</div>
       <div v-else-if="kontenErfolg" class="settings-message success" role="status">{{ kontenErfolg }}</div>
 
-      <div v-if="kontenLaedt && !konten.length" class="settings-empty">Konten werden geladen …</div>
+      <div v-if="kontenLaedt && !konten.length" class="settings-empty">{{ t('kontenLaden') }}</div>
 
       <ul v-else class="settings-accounts">
         <li
@@ -868,8 +886,8 @@ async function kontoLoeschen(konto) {
           <span class="settings-account-info">
             <strong>
               {{ konto.name }}
-              <span v-if="konto.id === user.id" class="settings-badge">Du</span>
-              <span v-if="konto.is_admin" class="settings-badge admin">Admin</span>
+              <span v-if="konto.id === user.id" class="settings-badge">{{ t('du') }}</span>
+              <span v-if="konto.is_admin" class="settings-badge admin">{{ t('adminLabel') }}</span>
               <span v-if="konto.two_factor" class="settings-badge aktiv">2FA</span>
             </strong>
             <small>{{ konto.email }}</small>
@@ -877,10 +895,10 @@ async function kontoLoeschen(konto) {
 
           <span class="settings-account-meta">
             <small>
-              {{ konto.racks_count }} {{ konto.racks_count === 1 ? 'Rack' : 'Racks' }}
-              · angelegt am {{ datum(konto.created_at) }}
+              {{ t(konto.racks_count === 1 ? 'racksEins' : 'racksMehr', { anzahl: konto.racks_count }) }}
+              · {{ t('angelegtAm', { datum: datum(konto.created_at) }) }}
             </small>
-            <small>Zuletzt aktiv: {{ zuletztAktiv(konto.last_active_at) }}</small>
+            <small>{{ t('zuletztAktiv', { wann: zuletztAktiv(konto.last_active_at) }) }}</small>
           </span>
 
           <button
@@ -890,11 +908,11 @@ async function kontoLoeschen(konto) {
             :disabled="editor !== null"
             @click="kontoBearbeiten(konto)"
           >
-            Bearbeiten
+            {{ t('bearbeiten') }}
           </button>
 
           <!-- Das eigene Konto wird oben unter Profil und Passwort bearbeitet -->
-          <span v-else class="settings-account-self">Oben bearbeiten</span>
+          <span v-else class="settings-account-self">{{ t('obenBearbeiten') }}</span>
         </li>
       </ul>
     </section>
@@ -902,12 +920,10 @@ async function kontoLoeschen(konto) {
     <section class="panel settings-card settings-danger">
       <div class="settings-heading">
         <div>
-          <span class="settings-kicker">Gefahrenzone</span>
-          <h2>Konto löschen</h2>
+          <span class="settings-kicker">{{ t('gefahrenzone') }}</span>
+          <h2>{{ t('kontoLoeschenTitel') }}</h2>
           <p>
-            Löscht dein Konto mit allen Racks, Geräten, Ports, Verbindungen und
-            Fotos. Das lässt sich nicht rückgängig machen – sichere vorher bei
-            Bedarf unter Export deine Daten.
+            {{ t('loeschenHinweis') }}
           </p>
         </div>
       </div>
@@ -919,13 +935,13 @@ async function kontoLoeschen(konto) {
           v-model="loeschen.passwort"
           type="password"
           autocomplete="current-password"
-          aria-label="Dein Passwort zur Bestätigung"
-          placeholder="Dein Passwort zur Bestätigung"
+          :aria-label="t('passwortZurBestaetigung')"
+          :placeholder="t('passwortZurBestaetigung')"
           required
         />
 
         <button type="submit" class="settings-button danger" :disabled="loeschen.laedt || !loeschen.passwort">
-          {{ loeschen.laedt ? 'Wird gelöscht …' : 'Konto endgültig löschen' }}
+          {{ loeschen.laedt ? t('wirdGeloescht') : t('kontoEndgueltig') }}
         </button>
 
         <div v-if="loeschen.fehler" class="settings-message error" role="alert">{{ loeschen.fehler }}</div>
@@ -942,20 +958,20 @@ async function kontoLoeschen(konto) {
       <div class="modal modal-standard" role="dialog" aria-modal="true" aria-labelledby="bestaetigung-titel">
         <div class="modal-header">
           <div>
-            <h2 id="bestaetigung-titel">Passwort bestätigen</h2>
+            <h2 id="bestaetigung-titel">{{ t('bestaetigenTitel') }}</h2>
             <p class="modal-subtitle">
-              Für diese Änderung fragt RackView dein Passwort ab – danach drei Stunden lang nicht mehr.
+              {{ t('bestaetigenHinweis') }}
             </p>
           </div>
 
-          <button type="button" class="modal-close" aria-label="Schließen" @click="bestaetigungAbbrechen">×</button>
+          <button type="button" class="modal-close" :aria-label="t('schliessen')" @click="bestaetigungAbbrechen">×</button>
         </div>
 
         <form @submit.prevent="bestaetigen">
           <input type="text" name="username" :value="user.email" autocomplete="username" readonly hidden />
 
           <label>
-            Dein Passwort
+            {{ t('deinPasswort') }}
             <input
               ref="bestaetigungFeld"
               v-model="bestaetigung.passwort"
@@ -968,9 +984,9 @@ async function kontoLoeschen(konto) {
           <div v-if="bestaetigung.fehler" class="settings-message error" role="alert">{{ bestaetigung.fehler }}</div>
 
           <div class="modal-footer">
-            <button type="button" class="settings-button" @click="bestaetigungAbbrechen">Abbrechen</button>
+            <button type="button" class="settings-button" @click="bestaetigungAbbrechen">{{ t('abbrechen') }}</button>
             <button type="submit" class="settings-button primary" :disabled="bestaetigung.laedt">
-              {{ bestaetigung.laedt ? 'Wird geprüft …' : 'Bestätigen' }}
+              {{ bestaetigung.laedt ? t('wirdGeprueft') : t('bestaetigen') }}
             </button>
           </div>
         </form>

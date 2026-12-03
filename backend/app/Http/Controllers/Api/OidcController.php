@@ -60,16 +60,16 @@ class OidcController extends Controller
         $gemerkt = $request->session()->pull('oidc');
 
         if ($request->filled('error')) {
-            return $this->mitFehler($request, 'Der Anbieter hat die Anmeldung abgelehnt.');
+            return $this->mitFehler($request, __('rackview.oidc.rejected'));
         }
 
         if (! is_array($gemerkt) || ! $request->filled('code')) {
-            return $this->mitFehler($request, 'Die Anmeldung ist abgelaufen. Bitte noch einmal versuchen.');
+            return $this->mitFehler($request, __('rackview.oidc.expired'));
         }
 
         // Vergleich in konstanter Zeit, damit der Wert nicht erratbar wird
         if (! hash_equals((string) $gemerkt['state'], (string) $request->query('state'))) {
-            return $this->mitFehler($request, 'Die Anmeldung konnte nicht zugeordnet werden.');
+            return $this->mitFehler($request, __('rackview.oidc.unmatched'));
         }
 
         try {
@@ -115,7 +115,7 @@ class OidcController extends Controller
         }
 
         if ($email === '') {
-            throw new RuntimeException('Der Anbieter hat keine E-Mail-Adresse mitgeschickt.');
+            throw new RuntimeException(__('rackview.oidc.no_email'));
         }
 
         $bestehend = User::query()->where('email', $email)->first();
@@ -123,7 +123,7 @@ class OidcController extends Controller
         if ($bestehend) {
             if (! ($daten['email_verified'] ?? false)) {
                 throw new RuntimeException(
-                    'Zu dieser E-Mail-Adresse gibt es schon ein Konto, der Anbieter hat sie aber nicht bestätigt.'
+                    __('rackview.oidc.unverified')
                 );
             }
 

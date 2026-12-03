@@ -142,7 +142,7 @@ class DeviceController extends Controller
         $device->delete();
 
         return response()->json([
-            'message' => 'Gerät erfolgreich gelöscht.',
+            'message' => __('rackview.device.deleted'),
         ]);
     }
 
@@ -169,7 +169,7 @@ class DeviceController extends Controller
         abort_if(
             $zielRack === null,
             422,
-            'Dieses Gerät steht an einem Standort und hat keine Position im Rack.'
+            __('rackview.device.needs_rack')
         );
 
         $position = [
@@ -281,7 +281,7 @@ class DeviceController extends Controller
         abort_if(
             $imRack === $amStandort,
             422,
-            'Ein Gerät steht entweder in einem Rack oder an einem Standort – nicht in beidem und nicht nirgends.'
+            __('rackview.device.rack_xor_location')
         );
 
         if ($amStandort) {
@@ -320,7 +320,7 @@ class DeviceController extends Controller
 
         if ($startUnit < 1 || $endUnit > $rack->height_units) {
             abort(422, sprintf(
-                'Das Gerät liegt außerhalb des Racks. Erlaubt: HE 1 bis %d.',
+                __('rackview.device.outside_rack'),
                 $rack->height_units
             ));
         }
@@ -350,7 +350,7 @@ class DeviceController extends Controller
 
             if ($overlaps && self::seitenKollidieren($seite, $existingDevice->mount_side ?? 'full')) {
                 abort(422, sprintf(
-                    'HE-Konflikt mit Gerät "%s" bei HE %d–%d (%s).',
+                    __('rackview.device.unit_conflict'),
                     $existingDevice->name,
                     $existingStart,
                     $existingEnd,
@@ -372,9 +372,9 @@ class DeviceController extends Controller
     private static function seitenText(string $seite): string
     {
         return match ($seite) {
-            'front' => 'nur vorne',
-            'rear' => 'nur hinten',
-            default => 'volle Tiefe',
+            'front' => __('rackview.device.side_front'),
+            'rear' => __('rackview.device.side_rear'),
+            default => __('rackview.device.side_full'),
         };
     }
 

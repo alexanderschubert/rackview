@@ -22,23 +22,25 @@ use Illuminate\Validation\Rules\Password;
  *
  * Das Passwort wird verdeckt abgefragt und landet so weder in der
  * Shell-History noch in der Prozessliste.
+ *
+ * Die Ausgaben folgen der Sprache der Anwendung (APP_LOCALE, Standard de).
  */
 class CreateUser extends Command
 {
     protected $signature = 'rackview:user
-        {email : E-Mail-Adresse, mit der man sich anmeldet}
-        {--name= : Anzeigename (nur beim Anlegen noetig)}
-        {--admin : Konto zum Admin machen}
-        {--disable-2fa : Zwei-Faktor-Anmeldung abschalten (Handy verloren)}';
+        {email : Email address used to sign in}
+        {--name= : Display name (only needed when creating)}
+        {--admin : Make the account an admin}
+        {--disable-2fa : Turn off two-factor sign-in (lost phone)}';
 
-    protected $description = 'RackView-Konto anlegen oder Passwort zuruecksetzen';
+    protected $description = 'Create a RackView account or reset a password';
 
     public function handle(): int
     {
         $email = strtolower(trim($this->argument('email')));
 
         if (Validator::make(['email' => $email], ['email' => ['required', 'email']])->fails()) {
-            $this->error('Das ist keine gültige E-Mail-Adresse.');
+            $this->error(__('extra.cli.invalid_email'));
             return self::FAILURE;
         }
 
@@ -49,10 +51,10 @@ class CreateUser extends Command
 
     private function neuesKonto(string $email): int
     {
-        $name = $this->option('name') ?: $this->ask('Anzeigename');
+        $name = $this->option('name') ?: $this->ask(__('extra.cli.ask_name'));
 
         if (! trim((string) $name)) {
-            $this->error('Ein Anzeigename wird benötigt.');
+            $this->error(__('extra.cli.name_required'));
             return self::FAILURE;
         }
 
@@ -63,10 +65,10 @@ class CreateUser extends Command
         }
 
         $neu = Workspace::createAccount($name, $email, $passwort, (bool) $this->option('admin'));
-        $this->info("Konto {$email} angelegt. Die Anmeldung ist jetzt möglich.");
+        $this->info(__('extra.cli.created', ['email' => $email]));
 
         if ($neu->is_admin) {
-            $this->info('Das Konto ist Admin.');
+            $this->info(__('extra.cli.is_admin'));
         }
 
         return self::SUCCESS;
@@ -81,11 +83,11 @@ class CreateUser extends Command
     {
         $schalter = $this->option('admin') || $this->option('disable-2fa');
 
-        $passwortNeu = ! $schalter || $this->confirm('Passwort ebenfalls neu setzen?', false);
+        $passwortNeu = ! $schalter || $this->confirm(__('extra.cli.reset_also'), false);
         $passwort = null;
 
         if ($passwortNeu) {
-            $this->info("Konto {$user->email} existiert – das Passwort wird neu gesetzt.");
+            $this->info(__('extra.cli.exists_reset', ['email' => $user->email]));
             $passwort = $this->passwortAbfragen();
 
             if ($passwort === null) {
@@ -104,17 +106,17 @@ class CreateUser extends Command
 
         if ($this->option('disable-2fa')) {
             TwoFactor::disable($user);
-            $this->info('Zwei-Faktor-Anmeldung abgeschaltet. Sie lässt sich in den Einstellungen neu einrichten.');
+            $this->info(__('extra.cli.twofa_disabled'));
         }
 
         if ($passwortNeu) {
             // Wer das alte Passwort kannte, soll nicht angemeldet bleiben
             AccountSessions::end($user);
-            $this->info('Passwort geändert, alle Sitzungen des Kontos beendet.');
+            $this->info(__('extra.cli.password_changed'));
         }
 
         if ($this->option('admin')) {
-            $this->info('Das Konto ist jetzt Admin.');
+            $this->info(__('extra.cli.now_admin'));
         }
 
         return self::SUCCESS;
@@ -123,18 +125,18 @@ class CreateUser extends Command
     /** Passwort verdeckt abfragen; null bei Fehler (Meldung ist schon ausgegeben) */
     private function passwortAbfragen(): ?string
     {
-        $passwort = $this->secret('Neues Passwort (mindestens 10 Zeichen)');
-        $wiederholung = $this->secret('Passwort wiederholen');
+        $passwort = $this->secret(__('extra.cli.new_password'));
+        $wiederholung = $this->secret(__('extra.cli.repeat_password'));
 
         if ($passwort !== $wiederholung) {
-            $this->error('Die Passwörter stimmen nicht überein.');
+            $this->error(__('extra.cli.mismatch'));
             return null;
         }
 
         $pruefung = Validator::make(['password' => $passwort], ['password' => ['required', Password::min(10)]]);
 
         if ($pruefung->fails()) {
-            $this->error('Das Passwort muss mindestens 10 Zeichen lang sein.');
+            $this->error(__('extra.cli.too_short'));
             return null;
         }
 

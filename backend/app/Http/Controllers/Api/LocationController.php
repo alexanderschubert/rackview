@@ -68,7 +68,7 @@ class LocationController extends Controller
         });
 
         return response()->json([
-            'message' => 'Standort erfolgreich gelöscht.',
+            'message' => __('rackview.location.deleted'),
         ]);
     }
 }

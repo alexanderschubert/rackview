@@ -28,12 +28,12 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
         ], [
-            'name.required' => 'Bitte einen Namen angeben.',
-            'name.max' => 'Der Name darf höchstens 255 Zeichen lang sein.',
-            'email.required' => 'Bitte eine E-Mail-Adresse angeben.',
-            'email.email' => 'Das ist keine gültige E-Mail-Adresse.',
-            'email.max' => 'Die E-Mail-Adresse darf höchstens 255 Zeichen lang sein.',
-            'email.unique' => 'Diese E-Mail-Adresse gehört bereits zu einem anderen Konto.',
+            'name.required' => __('rackview.common.name_required'),
+            'name.max' => __('rackview.common.name_max'),
+            'email.required' => __('rackview.common.email_required'),
+            'email.email' => __('rackview.common.email_invalid'),
+            'email.max' => __('rackview.common.email_max'),
+            'email.unique' => __('rackview.common.email_taken_other'),
         ]);
 
         $user->update(['name' => trim($daten['name']), 'email' => $daten['email']]);
@@ -55,12 +55,12 @@ class ProfileController extends Controller
             'current_password' => ['required', 'string', 'current_password'],
             'password' => ['required', 'string', 'min:10', 'max:255', 'confirmed'],
         ], [
-            'current_password.required' => 'Bitte das aktuelle Passwort angeben.',
-            'current_password.current_password' => 'Das aktuelle Passwort ist falsch.',
-            'password.required' => 'Bitte ein neues Passwort angeben.',
-            'password.min' => 'Das neue Passwort muss mindestens 10 Zeichen lang sein.',
-            'password.max' => 'Das neue Passwort darf höchstens 255 Zeichen lang sein.',
-            'password.confirmed' => 'Die beiden neuen Passwörter stimmen nicht überein.',
+            'current_password.required' => __('rackview.account.current_required'),
+            'current_password.current_password' => __('rackview.account.current_wrong'),
+            'password.required' => __('rackview.account.new_required'),
+            'password.min' => __('rackview.account.new_min'),
+            'password.max' => __('rackview.account.new_max'),
+            'password.confirmed' => __('rackview.account.new_mismatch'),
         ]);
 
         // Vor dem Abmelden merken, ob hier "Angemeldet bleiben" aktiv war
@@ -77,7 +77,7 @@ class ProfileController extends Controller
         Auth::guard('web')->login($user, $angemeldetBleiben);
 
         return response()->json([
-            'message' => 'Passwort geändert. Andere Geräte, auf denen du angemeldet warst, wurden abgemeldet.',
+            'message' => __('rackview.account.password_changed'),
         ]);
     }
 
@@ -91,13 +91,13 @@ class ProfileController extends Controller
         $request->validate([
             'password' => ['required', 'string', 'current_password'],
         ], [
-            'password.required' => 'Bitte dein Passwort angeben.',
-            'password.current_password' => 'Das Passwort ist falsch.',
+            'password.required' => __('rackview.account.own_password_required'),
+            'password.current_password' => __('rackview.account.own_password_wrong'),
         ]);
 
         $request->session()->passwordConfirmed();
 
-        return response()->json(['message' => 'Passwort bestätigt.']);
+        return response()->json(['message' => __('rackview.account.password_confirmed')]);
     }
 
     /**
@@ -111,8 +111,8 @@ class ProfileController extends Controller
         $request->validate([
             'password' => ['required', 'string', 'current_password'],
         ], [
-            'password.required' => 'Bitte dein Passwort angeben.',
-            'password.current_password' => 'Das Passwort ist falsch.',
+            'password.required' => __('rackview.account.own_password_required'),
+            'password.current_password' => __('rackview.account.own_password_wrong'),
         ]);
 
         // Ohne Admin liesse sich kein Konto mehr verwalten
@@ -121,7 +121,7 @@ class ProfileController extends Controller
 
         if ($user->is_admin && $andereKonten && ! $andereAdmins) {
             return response()->json([
-                'message' => 'Du bist der einzige Admin. Ernenne zuerst ein anderes Konto zum Admin.',
+                'message' => __('rackview.account.only_admin'),
             ], 422);
         }
 
@@ -131,6 +131,6 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Konto gelöscht.']);
+        return response()->json(['message' => __('rackview.account.deleted')]);
     }
 }

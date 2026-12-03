@@ -69,7 +69,7 @@ class RackController extends Controller
         });
 
         return response()->json([
-            'message' => 'Rack erfolgreich gelöscht.',
+            'message' => __('rackview.rack.deleted'),
         ]);
     }
 }
